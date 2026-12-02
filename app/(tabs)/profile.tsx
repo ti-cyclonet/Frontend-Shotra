@@ -229,7 +229,7 @@ export default function ProfileScreen() {
             <Text variant="bodyStrong">Estado de cuenta</Text>
             <Text variant="caption" muted>Comisiones y facturacion</Text>
           </View>
-          <Badge label={profile?.plan === 'PRO' ? 'PRO' : 'FREE'} solid={profile?.plan === 'PRO'} />
+          <Badge label={profile?.plan === 'PRO' ? 'PRO' : 'BASE'} solid={profile?.plan === 'PRO'} />
           <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
         </PressableCard>
         <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/edit-profile')} style={[styles.navRow, { marginTop: spacing[2] }]}>
