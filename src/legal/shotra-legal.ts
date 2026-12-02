@@ -10,7 +10,7 @@
  */
 
 export const LEGAL_VERSIONS = {
-  terms: 'shotra-terminos-2026-09-25',
+  terms: 'shotra-terminos-2026-12-02',
   habeasData: 'cyclonet-datos-2026-09-25',
 } as const;
 
@@ -72,7 +72,7 @@ export const SHOTRA_TERMS: LegalDocument = {
       heading: '5. Comisión de intermediación (solo Ofertantes)',
       items: [
         'Usar SHOTRA como Solicitante no tiene costo.',
-        'Por cada servicio completado (confirmado por ambas partes) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 % en el plan FREE y 5 % en el plan PRO, con un tope de $50.000 por servicio.',
+        'Por cada servicio completado (confirmado por ambas partes) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 % en el plan base (sin paquete, con todas las funciones de la aplicación) y 5 % con el paquete PRO, con un tope de $50.000 por servicio. SHOTRA no tiene paquete gratuito: los paquetes son opcionales y solo suman beneficios.',
         'Las comisiones se acumulan y se facturan una vez al mes cuando el acumulado alcanza $12.000; si no lo alcanza, pasa al mes siguiente. La factura se gestiona en Authoriza y se paga por FactoNet.',
         'Si una factura no se paga oportunamente, se pueden generar intereses de mora según la ley y, tras el plazo informado en la factura, suspenderse la cuenta del Ofertante hasta el pago.',
       ],
