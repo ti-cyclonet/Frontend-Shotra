@@ -241,7 +241,7 @@ export default function LoginScreen() {
                 <Text style={[styles.activateTitle, { color: theme.text }]}>Activa Shotra en tu cuenta</Text>
               </View>
               <Text style={[styles.activateText, { color: theme.textMuted }]}>
-                Ya tienes una cuenta CycloNet. Para usar Shotra con el plan gratuito, acepta sus términos:
+                Ya tienes una cuenta CycloNet. Para usar Shotra, acepta sus términos:
               </Text>
               <Pressable style={styles.consentRow} onPress={() => setAcceptTerms(!acceptTerms)} accessibilityRole="checkbox" accessibilityState={{ checked: acceptTerms }}>
                 <Ionicons name={acceptTerms ? 'checkbox' : 'square-outline'} size={22} color={acceptTerms ? theme.accent : theme.textMuted} />
