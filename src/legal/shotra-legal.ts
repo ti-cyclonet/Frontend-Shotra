@@ -10,7 +10,7 @@
  */
 
 export const LEGAL_VERSIONS = {
-  terms: 'shotra-terminos-2026-12-02',
+  terms: 'shotra-terminos-2026-12-04',
   habeasData: 'cyclonet-datos-2026-09-25',
 } as const;
 
@@ -72,9 +72,10 @@ export const SHOTRA_TERMS: LegalDocument = {
       heading: '5. Comisión de intermediación (solo Ofertantes)',
       items: [
         'Usar SHOTRA como Solicitante no tiene costo.',
-        'Por cada servicio completado (confirmado por ambas partes) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 % en el plan base (sin paquete, con todas las funciones de la aplicación) y 5 % con el paquete PRO, con un tope de $50.000 por servicio. SHOTRA no tiene paquete gratuito: los paquetes son opcionales y solo suman beneficios.',
-        'Las comisiones se acumulan y se facturan una vez al mes cuando el acumulado alcanza $12.000; si no lo alcanza, pasa al mes siguiente. La factura se gestiona en Authoriza y se paga por FactoNet.',
-        'Si una factura no se paga oportunamente, se pueden generar intereses de mora según la ley y, tras el plazo informado en la factura, suspenderse la cuenta del Ofertante hasta el pago.',
+        'Por cada servicio completado (confirmado por ambas partes) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 %, con un tope de $50.000 por servicio. SHOTRA no tiene planes: todos los Ofertantes usan la aplicación completa y pagan la misma comisión.',
+        'Al registrarse, el Ofertante recibe un contrato de uso de SHOTRA. Las facturas de comisión se emiten sobre ese contrato.',
+        'Las comisiones se acumulan y se facturan en el corte mensual (unos días antes del día 1) cuando el acumulado alcanza el mínimo vigente, hoy $12.000; si no lo alcanza, sigue acumulando para el mes siguiente. La factura se paga por FactoNet.',
+        'Si una factura no se paga oportunamente, se pueden generar intereses de mora según la ley. A los 15 días del día de pago se suspende el contrato de uso y a los 20 se cancela, y con él el acceso a SHOTRA. El Ofertante conserva el acceso a FactoNet para pagar.',
       ],
     },
     {

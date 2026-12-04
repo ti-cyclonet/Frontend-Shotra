@@ -46,7 +46,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   if (!res.ok) {
     const error = await res.json().catch(() => ({ message: `Error ${res.status}` }));
     if (res.status === 403) {
-      throw new Error(error.message || 'No tienes acceso a esta aplicacion. Necesitas un plan de SHOTRA activo.');
+      throw new Error(error.message || 'No tienes acceso a Shotra. Si tienes facturas pendientes, págalas en FactoNet o escríbenos.');
     }
     throw new Error(error.message || error.error || `Error ${res.status}`);
   }
