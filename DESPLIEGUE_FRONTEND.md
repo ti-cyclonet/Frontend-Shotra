@@ -104,8 +104,8 @@ tema y metadatos de iPhone); todo lo que está en `public/` se copia tal cual a
 ### 4.1 App de Amplify
 
 La app **Cyclonet-Shotra** está conectada al repo `ti-cyclonet/Frontend-Shotra`,
-rama `master`, con el build spec `amplify-shotra.yml` del repo `cyclonet`
-(raíz de este meta-repo). Variables de entorno en Amplify (opcionales: si
+rama `master`. El build spec se configura en la consola de Amplify (hay una copia
+de referencia, `amplify-shotra.yml`, en la carpeta de trabajo CycloNet). Variables de entorno en Amplify (opcionales: si
 faltan se usan las de `.env.production`):
 
 - `EXPO_PUBLIC_API_URL=https://api.cyclonet.com.co/api/shotra`
