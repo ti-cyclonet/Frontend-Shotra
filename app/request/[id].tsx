@@ -179,6 +179,16 @@ export default function RequestDetailScreen() {
           </View>
         )}
 
+        {!!request.equipmentTypeName && (
+          <View style={styles.infoRow}>
+            <Ionicons name="construct" size={16} color={theme.textMuted} />
+            <Text style={[styles.infoText, { color: theme.textMuted }]}>
+              {[request.equipmentTypeName, [request.equipmentBrand, request.equipmentModel].filter(Boolean).join(' '), request.equipmentLocation]
+                .filter(Boolean).join(' · ')}
+            </Text>
+          </View>
+        )}
+
         {request.packageSize && (
           <View style={styles.infoRow}>
             <Ionicons name="cube" size={16} color={theme.textMuted} />
