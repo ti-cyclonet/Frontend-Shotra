@@ -21,6 +21,29 @@ interface Category {
   // Si la categoria implica trayecto (origen -> destino, ej. domicilios): se
   // muestran los campos de recogida/entrega + mapa de ruta.
   requiresRoute?: boolean;
+  // Mantenimiento: se elige el equipo (catálogo de Magenta, donde el técnico
+  // hace el trabajo con la plantilla de ese equipo).
+  requiresEquipment?: boolean;
+}
+
+interface EquipmentType {
+  key: string;
+  name: string;
+}
+
+/** Ícono por tipo de equipo (las claves son las de Magenta). */
+function equipmentIcon(key: string): IoniconName {
+  const map: Record<string, IoniconName> = {
+    'aire-acondicionado': 'snow',
+    ascensor: 'business',
+    'puerta-electrica': 'enter',
+    'bomba-agua': 'water',
+    'compresor-aire': 'speedometer',
+    cctv: 'videocam',
+    computador: 'desktop',
+    vehiculo: 'car',
+  };
+  return map[key] ?? 'construct';
 }
 
 /** Icono representativo segun el nombre de la categoria/grupo */
@@ -59,6 +82,12 @@ export default function CreateRequestScreen() {
   const [originCoords, setOriginCoords] = useState<RoutePoint | null>(null);
   const [gettingLocation, setGettingLocation] = useState(false);
   const [packageSize, setPackageSize] = useState<PackageSize>('SMALL');
+  // ─── Equipo (solo categorias de mantenimiento) ─────────────────────────────
+  const [equipmentTypes, setEquipmentTypes] = useState<EquipmentType[]>([]);
+  const [equipmentKey, setEquipmentKey] = useState('');
+  const [equipmentBrand, setEquipmentBrand] = useState('');
+  const [equipmentModel, setEquipmentModel] = useState('');
+  const [equipmentLocation, setEquipmentLocation] = useState('');
   // Domiciliarios con una ruta publicada que pasa por la recogida y la entrega
   const [routeCoverage, setRouteCoverage] = useState(0);
 
@@ -87,6 +116,12 @@ export default function CreateRequestScreen() {
   }, [categories, search]);
 
   const requiresRoute = !!selected?.requiresRoute;
+  const requiresEquipment = !!selected?.requiresEquipment;
+
+  useEffect(() => {
+    if (!requiresEquipment || equipmentTypes.length) return;
+    api.get('/equipment-types').then(setEquipmentTypes).catch(() => {});
+  }, [requiresEquipment, equipmentTypes.length]);
 
   useEffect(() => {
     if (!requiresRoute || !originCoords || !destCoords) {
@@ -116,6 +151,10 @@ export default function CreateRequestScreen() {
       alertDialog('Falta la dirección', 'Escribe la dirección de entrega para ubicarla en el mapa.');
       return;
     }
+    if (requiresEquipment && !equipmentKey) {
+      alertDialog('Falta el equipo', 'Elige el equipo al que se le hará el mantenimiento.');
+      return;
+    }
     // Servicio en un solo punto (p. ej. mantenimiento): dónde se hace el trabajo.
     if (!requiresRoute && !destAddress.trim()) {
       alertDialog('Falta la dirección', 'Escribe la dirección donde se hará el servicio.');
@@ -133,6 +172,14 @@ export default function CreateRequestScreen() {
         ...(requiresRoute && destCoords
           ? { address: destAddress.trim(), latitude: destCoords.lat, longitude: destCoords.lng, packageSize }
           : {}),
+        ...(requiresEquipment && equipmentKey
+          ? {
+              equipmentTypeKey: equipmentKey,
+              equipmentBrand: equipmentBrand.trim() || undefined,
+              equipmentModel: equipmentModel.trim() || undefined,
+              equipmentLocation: equipmentLocation.trim() || undefined,
+            }
+          : {}),
         ...(!requiresRoute && destAddress.trim()
           ? { address: destAddress.trim(), ...(destCoords ? { latitude: destCoords.lat, longitude: destCoords.lng } : {}) }
           : {}),
@@ -149,6 +196,7 @@ export default function CreateRequestScreen() {
       setSelectedCategory(''); setIsUrgent(false);
       setDestAddress(''); setDestCoords(null); setOriginCoords(null); setGeocodeFailed(false);
       setPackageSize('SMALL');
+      setEquipmentKey(''); setEquipmentBrand(''); setEquipmentModel(''); setEquipmentLocation('');
       router.push('/(tabs)/my-requests');
     } catch (err: any) {
       alertDialog('Error', err.message || 'No se pudo publicar la solicitud');
@@ -240,6 +288,48 @@ export default function CreateRequestScreen() {
         </View>
         <Ionicons name="chevron-down" size={20} color={theme.textMuted} />
       </PressableCard>
+
+      {/* Equipo: solo para categorias de mantenimiento */}
+      {requiresEquipment && (
+        <>
+          <SectionLabel>Equipo *</SectionLabel>
+          <View style={styles.equipGrid}>
+            {equipmentTypes.map((t) => {
+              const sel = equipmentKey === t.key;
+              return (
+                <TouchableOpacity
+                  key={t.key}
+                  onPress={() => setEquipmentKey(t.key)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: sel }}
+                  accessibilityLabel={t.name}
+                  style={[styles.equipChip, { borderColor: sel ? theme.accent : theme.glassBorder, backgroundColor: sel ? theme.accentSoft : theme.glass }]}
+                >
+                  <Ionicons name={equipmentIcon(t.key)} size={18} color={sel ? theme.accent : theme.textMuted} />
+                  <Text variant="bodyStrong" color={sel ? theme.accent : theme.text} numberOfLines={2} style={{ flex: 1 }}>{t.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {!equipmentTypes.length && <Text variant="caption" muted>Cargando los equipos...</Text>}
+          {!!equipmentKey && (
+            <>
+              <View style={[styles.sizeRow, { marginTop: spacing[3] }]}>
+                <View style={{ flex: 1 }}>
+                  <SectionLabel>Marca</SectionLabel>
+                  <Input value={equipmentBrand} onChangeText={setEquipmentBrand} placeholder="Ej: LG" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <SectionLabel>Modelo</SectionLabel>
+                  <Input value={equipmentModel} onChangeText={setEquipmentModel} placeholder="Opcional" />
+                </View>
+              </View>
+              <SectionLabel>Dónde está el equipo</SectionLabel>
+              <Input value={equipmentLocation} onChangeText={setEquipmentLocation} placeholder="Ej: Comedor, Torre A, Sala de máquinas" />
+            </>
+          )}
+        </>
+      )}
 
       {/* Trayecto: solo para categorias de recogida -> entrega (ej. domicilios) */}
       {!!selected && !requiresRoute && (
@@ -448,6 +538,8 @@ const styles = StyleSheet.create({
   geoStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginTop: spacing[2] },
   selector: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   sizeRow: { flexDirection: 'row', gap: spacing[2] },
+  equipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  equipChip: { flexBasis: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2], minHeight: 48 },
   sizeChip: { flex: 1, borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2] },
   urgentToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginTop: spacing[5] },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
