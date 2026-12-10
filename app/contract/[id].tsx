@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Linking } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -240,6 +240,19 @@ export default function ContractDetailScreen() {
           <Ionicons name="cash" size={18} color={theme.accent} />
           <Text style={[styles.price, { color: theme.accent }]}>${contract.agreedPrice?.toLocaleString()} {contract.currency || 'COP'}</Text>
         </View>
+
+        {/* Informe del trabajo hecho en Magenta (fotos, lista de revisión y firma) */}
+        {!!contract.deliveryReportUrl && (
+          <TouchableOpacity
+            style={[styles.reportBtn, { borderColor: theme.accent }]}
+            onPress={() => Linking.openURL(contract.deliveryReportUrl)}
+            accessibilityRole="link"
+            accessibilityLabel="Ver el informe del trabajo"
+          >
+            <Ionicons name="document-text-outline" size={18} color={theme.accent} />
+            <Text style={[styles.reportBtnText, { color: theme.accent }]}>Ver informe del trabajo</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Partes */}
@@ -529,6 +542,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '800', marginBottom: 4 },
   category: { fontSize: 13, marginBottom: 12 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  reportBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, borderWidth: 1.5, paddingVertical: 12, marginTop: 14 },
+  reportBtnText: { fontSize: 15, fontWeight: '700' },
   price: { fontSize: 18, fontWeight: '800' },
   sectionTitle: { fontSize: 15, fontWeight: '700', marginBottom: 12 },
   partyRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
