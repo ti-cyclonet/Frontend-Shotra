@@ -33,6 +33,7 @@ function catIcon(name?: string): IoniconName {
   if (n.includes('compra') || n.includes('mandad')) return 'bag-handle';
   if (n.includes('farmac') || n.includes('medic')) return 'medkit';
   if (n.includes('domicil')) return 'bicycle';
+  if (n.includes('manten') || n.includes('repar')) return 'construct';
   return 'pricetag';
 }
 
@@ -115,6 +116,11 @@ export default function CreateRequestScreen() {
       alertDialog('Falta la dirección', 'Escribe la dirección de entrega para ubicarla en el mapa.');
       return;
     }
+    // Servicio en un solo punto (p. ej. mantenimiento): dónde se hace el trabajo.
+    if (!requiresRoute && !destAddress.trim()) {
+      alertDialog('Falta la dirección', 'Escribe la dirección donde se hará el servicio.');
+      return;
+    }
     setLoading(true);
     try {
       await api.post('/requests', {
@@ -126,6 +132,9 @@ export default function CreateRequestScreen() {
         isUrgent,
         ...(requiresRoute && destCoords
           ? { address: destAddress.trim(), latitude: destCoords.lat, longitude: destCoords.lng, packageSize }
+          : {}),
+        ...(!requiresRoute && destAddress.trim()
+          ? { address: destAddress.trim(), ...(destCoords ? { latitude: destCoords.lat, longitude: destCoords.lng } : {}) }
           : {}),
         ...(requiresRoute && originCoords
           ? {
@@ -233,6 +242,33 @@ export default function CreateRequestScreen() {
       </PressableCard>
 
       {/* Trayecto: solo para categorias de recogida -> entrega (ej. domicilios) */}
+      {!!selected && !requiresRoute && (
+        <>
+          <SectionLabel>Dirección del servicio *</SectionLabel>
+          <Input
+            value={destAddress}
+            onChangeText={onDestAddressChange}
+            placeholder="Ej: Calle 10 #20-30, Barrio Centro"
+          />
+          {geocoding && (
+            <View style={styles.geoStatus}>
+              <ActivityIndicator size="small" color={theme.accent} />
+              <Text variant="caption" muted>Buscando dirección...</Text>
+            </View>
+          )}
+          {!geocoding && geocodeFailed && (
+            <Text variant="caption" muted style={{ marginTop: 4 }}>
+              No ubicamos esa dirección en el mapa; igual se envía tal como la escribiste.
+            </Text>
+          )}
+          {!geocoding && destCoords && (
+            <Text variant="caption" style={{ color: theme.success, marginTop: 4 }}>
+              ✔ Dirección ubicada en el mapa
+            </Text>
+          )}
+        </>
+      )}
+
       {requiresRoute && (
         <>
           <SectionLabel>Dirección de entrega *</SectionLabel>
