@@ -8,6 +8,7 @@ import { confirmDialog, alertDialog } from '../../src/services/dialog';
 import { useGlass } from '../../src/context/ThemeProvider';
 import { RATING_CRITERIA, REPEAT_QUESTION, RatingRole } from '../../src/components/Reputation';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
+import { formatServiceDate } from '../../src/utils/serviceDate';
 
 const STATUS_LABEL: Record<string, string> = {
   PENDING: 'Pendiente de firma',
@@ -235,6 +236,17 @@ export default function ContractDetailScreen() {
         </View>
         <Text style={[styles.title, { color: theme.text }]}>{contract.request?.title}</Text>
         <Text style={[styles.category, { color: theme.textMuted }]}>{contract.request?.category?.name}</Text>
+        {!!contract.request?.scheduledAt && (
+          <Text style={[styles.category, { color: theme.textMuted }]}>
+            <Ionicons name="calendar-outline" size={13} color={theme.textMuted} /> Para el {formatServiceDate(contract.request.scheduledAt)}
+          </Text>
+        )}
+        {!!contract.request?.equipmentTypeName && (
+          <Text style={[styles.category, { color: theme.textMuted }]}>
+            <Ionicons name="construct-outline" size={13} color={theme.textMuted} />{' '}
+            {[contract.request.equipmentTypeName, [contract.request.equipmentBrand, contract.request.equipmentModel].filter(Boolean).join(' '), contract.request.equipmentLocation].filter(Boolean).join(' · ')}
+          </Text>
+        )}
 
         <View style={styles.priceRow}>
           <Ionicons name="cash" size={18} color={theme.accent} />
