@@ -9,6 +9,7 @@ import { ReputationLine } from '../../src/components/Reputation';
 import { packageLabel } from '../../src/services/routes';
 import { spacing } from '../../src/components/ui';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
+import { formatServiceDate } from '../../src/utils/serviceDate';
 
 export default function RequestDetailScreen() {
   const nav = useNav();
@@ -176,6 +177,13 @@ export default function RequestDetailScreen() {
           <View style={styles.infoRow}>
             <Ionicons name="location" size={16} color={theme.textMuted} />
             <Text style={[styles.infoText, { color: theme.textMuted }]}>{request.address}</Text>
+          </View>
+        )}
+
+        {!!request.scheduledAt && (
+          <View style={styles.infoRow}>
+            <Ionicons name="calendar" size={16} color={theme.textMuted} />
+            <Text style={[styles.infoText, { color: theme.textMuted }]}>Para el {formatServiceDate(request.scheduledAt)}</Text>
           </View>
         )}
 

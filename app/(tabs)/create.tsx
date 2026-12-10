@@ -7,6 +7,7 @@ import { api } from '../../src/services/api';
 import { alertDialog } from '../../src/services/dialog';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, Card, PressableCard, Button, Input, IconChip, SectionLabel, spacing, radius, typography } from '../../src/components/ui';
+import { availableHours, hourLabel, serviceIso, upcomingDays } from '../../src/utils/serviceDate';
 import { RouteMapView, RoutePoint } from '../../src/components/RouteMapView';
 import { headerTop } from '../../src/web/nav';
 import { routesApi, PACKAGE_OPTIONS, PackageSize } from '../../src/services/routes';
@@ -82,6 +83,18 @@ export default function CreateRequestScreen() {
   const [originCoords, setOriginCoords] = useState<RoutePoint | null>(null);
   const [gettingLocation, setGettingLocation] = useState(false);
   const [packageSize, setPackageSize] = useState<PackageSize>('SMALL');
+  // ─── Fecha del servicio (opcional): llega a la agenda del técnico en Magenta ──
+  const [serviceDay, setServiceDay] = useState('');
+  const [serviceHour, setServiceHour] = useState<number | null>(null);
+  const days = useMemo(() => upcomingDays(14), []);
+  const hours = useMemo(() => (serviceDay ? availableHours(serviceDay) : []), [serviceDay]);
+  const pickDay = (key: string) => {
+    setServiceDay(key);
+    if (!key) return setServiceHour(null);
+    const opts = availableHours(key);
+    setServiceHour(opts.includes(9) ? 9 : opts[0] ?? null);
+  };
+
   // ─── Equipo (solo categorias de mantenimiento) ─────────────────────────────
   const [equipmentTypes, setEquipmentTypes] = useState<EquipmentType[]>([]);
   const [equipmentKey, setEquipmentKey] = useState('');
@@ -151,6 +164,10 @@ export default function CreateRequestScreen() {
       alertDialog('Falta la dirección', 'Escribe la dirección de entrega para ubicarla en el mapa.');
       return;
     }
+    if (serviceDay && serviceHour === null) {
+      alertDialog('Falta la hora', 'Elige la hora del servicio, o deja "Sin fecha".');
+      return;
+    }
     if (requiresEquipment && !equipmentKey) {
       alertDialog('Falta el equipo', 'Elige el equipo al que se le hará el mantenimiento.');
       return;
@@ -169,6 +186,7 @@ export default function CreateRequestScreen() {
         budgetMin: budgetMin ? parseFloat(budgetMin) : undefined,
         budgetMax: budgetMax ? parseFloat(budgetMax) : undefined,
         isUrgent,
+        ...(serviceDay && serviceHour !== null ? { scheduledAt: serviceIso(serviceDay, serviceHour) } : {}),
         ...(requiresRoute && destCoords
           ? { address: destAddress.trim(), latitude: destCoords.lat, longitude: destCoords.lng, packageSize }
           : {}),
@@ -197,6 +215,7 @@ export default function CreateRequestScreen() {
       setDestAddress(''); setDestCoords(null); setOriginCoords(null); setGeocodeFailed(false);
       setPackageSize('SMALL');
       setEquipmentKey(''); setEquipmentBrand(''); setEquipmentModel(''); setEquipmentLocation('');
+      setServiceDay(''); setServiceHour(null);
       router.push('/(tabs)/my-requests');
     } catch (err: any) {
       alertDialog('Error', err.message || 'No se pudo publicar la solicitud');
@@ -434,6 +453,49 @@ export default function CreateRequestScreen() {
         </>
       )}
 
+      <SectionLabel>¿Para cuándo lo necesitas?</SectionLabel>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
+        {[{ key: '', label: 'Sin fecha' }, ...days].map((d) => {
+          const sel = serviceDay === d.key;
+          return (
+            <TouchableOpacity
+              key={d.key || 'none'}
+              onPress={() => pickDay(d.key)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: sel }}
+              style={[styles.dayChip, { borderColor: sel ? theme.accent : theme.glassBorder, backgroundColor: sel ? theme.accentSoft : theme.glass }]}
+            >
+              <Text variant="bodyStrong" color={sel ? theme.accent : theme.text}>{d.label}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+      {!!serviceDay && (
+        hours.length ? (
+          <View style={[styles.equipGrid, { marginTop: spacing[2] }]}>
+            {hours.map((h) => {
+              const sel = serviceHour === h;
+              return (
+                <TouchableOpacity
+                  key={h}
+                  onPress={() => setServiceHour(h)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: sel }}
+                  style={[styles.hourChip, { borderColor: sel ? theme.accent : theme.glassBorder, backgroundColor: sel ? theme.accentSoft : theme.glass }]}
+                >
+                  <Text variant="caption" color={sel ? theme.accent : theme.text} style={{ fontWeight: '700' }}>{hourLabel(h)}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : (
+          <Text variant="caption" muted style={{ marginTop: 4 }}>Hoy ya no quedan horas disponibles. Elige otro día.</Text>
+        )
+      )}
+      <Text variant="caption" muted style={{ marginTop: 4 }}>
+        Opcional. Si la eliges, el técnico la verá en su agenda.
+      </Text>
+
       <SectionLabel>Titulo *</SectionLabel>
       <Input value={title} onChangeText={setTitle} placeholder="Ej: Necesito delivery de comida" />
 
@@ -539,6 +601,9 @@ const styles = StyleSheet.create({
   selector: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   sizeRow: { flexDirection: 'row', gap: spacing[2] },
   equipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  dayRow: { gap: spacing[2], paddingVertical: 2 },
+  dayChip: { borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2], minHeight: 44, justifyContent: 'center' },
+  hourChip: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing[2], paddingVertical: spacing[2], minWidth: 84, alignItems: 'center' },
   equipChip: { flexBasis: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2], minHeight: 48 },
   sizeChip: { flex: 1, borderWidth: 1, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2] },
   urgentToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginTop: spacing[5] },
