@@ -20,6 +20,7 @@ function categoryIcon(name?: string): IoniconName {
   if (n.includes('mudanz')) return 'car';
   if (n.includes('compra') || n.includes('mandad')) return 'bag-handle';
   if (n.includes('farmac') || n.includes('medic')) return 'medkit';
+  if (n.includes('manten') || n.includes('repar')) return 'construct';
   return 'briefcase';
 }
 
