@@ -52,11 +52,15 @@ function ThemedStack() {
       const root = document.getElementById('root');
       if (root) root.style.backgroundColor = theme.background;
 
+      // Se reescribe en cada cambio de tema: el texto autocompletado debe usar el color del tema activo.
       const STYLE_ID = 'shotra-web-overrides';
-      if (!document.getElementById(STYLE_ID)) {
-        const style = document.createElement('style');
+      let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
+      if (!style) {
+        style = document.createElement('style');
         style.id = STYLE_ID;
-        style.textContent = `
+        document.head.appendChild(style);
+      }
+      style.textContent = `
           input, textarea, select, [contenteditable] {
             outline: none !important;
             box-shadow: none !important;
@@ -69,17 +73,15 @@ function ThemedStack() {
           input:-webkit-autofill:hover,
           input:-webkit-autofill:focus,
           input:-webkit-autofill:active {
-            -webkit-text-fill-color: #ffffff !important;
+            -webkit-text-fill-color: ${theme.inputText} !important;
             -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
             box-shadow: 0 0 0 1000px transparent inset !important;
             transition: background-color 9999s ease-in-out 0s !important;
-            caret-color: #ffffff !important;
+            caret-color: ${theme.inputText} !important;
           }
         `;
-        document.head.appendChild(style);
-      }
     }
-  }, [theme.background]);
+  }, [theme.background, theme.inputText]);
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
