@@ -25,6 +25,8 @@ interface Category {
   // Mantenimiento: se elige el equipo (catálogo de Magenta, donde el técnico
   // hace el trabajo con la plantilla de ese equipo).
   requiresEquipment?: boolean;
+  // Equipos de Magenta que aplican a la subcategoría (vacío = todos).
+  equipmentTypeKeys?: string[];
 }
 
 interface EquipmentType {
@@ -57,6 +59,11 @@ function catIcon(name?: string): IoniconName {
   if (n.includes('compra') || n.includes('mandad')) return 'bag-handle';
   if (n.includes('farmac') || n.includes('medic')) return 'medkit';
   if (n.includes('domicil')) return 'bicycle';
+  if (n.includes('aire') || n.includes('refrig')) return 'snow';
+  if (n.includes('ascensor') || n.includes('puerta')) return 'business';
+  if (n.includes('bomba') || n.includes('compresor')) return 'water';
+  if (n.includes('computador') || n.includes('cámara')) return 'desktop';
+  if (n.includes('vehícul')) return 'car';
   if (n.includes('manten') || n.includes('repar')) return 'construct';
   return 'pricetag';
 }
@@ -130,6 +137,19 @@ export default function CreateRequestScreen() {
 
   const requiresRoute = !!selected?.requiresRoute;
   const requiresEquipment = !!selected?.requiresEquipment;
+  // Solo los equipos de la subcategoría (p. ej. aires), más "Otro".
+  const shownEquipment = useMemo(() => {
+    const keys = selected?.equipmentTypeKeys ?? [];
+    return keys.length ? equipmentTypes.filter((t) => keys.includes(t.key) || t.key === 'otro') : equipmentTypes;
+  }, [equipmentTypes, selected?.equipmentTypeKeys]);
+  // Al cambiar de subcategoría: si el equipo elegido ya no aplica, se quita; si solo hay uno, se elige.
+  useEffect(() => {
+    const keys = selected?.equipmentTypeKeys ?? [];
+    if (!keys.length) return;
+    if (equipmentKey && !keys.includes(equipmentKey) && equipmentKey !== 'otro') setEquipmentKey('');
+    if (!equipmentKey && keys.length === 1) setEquipmentKey(keys[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected?.slug]);
 
   useEffect(() => {
     if (!requiresEquipment || equipmentTypes.length) return;
@@ -313,7 +333,7 @@ export default function CreateRequestScreen() {
         <>
           <SectionLabel>Equipo *</SectionLabel>
           <View style={styles.equipGrid}>
-            {equipmentTypes.map((t) => {
+            {shownEquipment.map((t) => {
               const sel = equipmentKey === t.key;
               return (
                 <TouchableOpacity

@@ -20,6 +20,11 @@ function categoryIcon(name?: string): IoniconName {
   if (n.includes('mudanz')) return 'car';
   if (n.includes('compra') || n.includes('mandad')) return 'bag-handle';
   if (n.includes('farmac') || n.includes('medic')) return 'medkit';
+  if (n.includes('aire') || n.includes('refrig')) return 'snow';
+  if (n.includes('ascensor') || n.includes('puerta')) return 'business';
+  if (n.includes('bomba') || n.includes('compresor')) return 'water';
+  if (n.includes('computador') || n.includes('cámara')) return 'desktop';
+  if (n.includes('vehícul')) return 'car';
   if (n.includes('manten') || n.includes('repar')) return 'construct';
   return 'briefcase';
 }
