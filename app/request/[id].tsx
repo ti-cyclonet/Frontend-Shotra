@@ -9,7 +9,8 @@ import { ReputationLine } from '../../src/components/Reputation';
 import { packageLabel } from '../../src/services/routes';
 import { spacing } from '../../src/components/ui';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
-import { formatServiceDate } from '../../src/utils/serviceDate';
+import { formatServiceDate, serviceIso } from '../../src/utils/serviceDate';
+import { ServiceDatePicker, ServiceDateValue } from '../../src/components/ServiceDatePicker';
 
 export default function RequestDetailScreen() {
   const nav = useNav();
@@ -23,6 +24,8 @@ export default function RequestDetailScreen() {
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
   const [estimatedTime, setEstimatedTime] = useState('');
+  // Fecha en que el ofertante puede hacer el trabajo (opcional)
+  const [proposedDate, setProposedDate] = useState<ServiceDateValue>({ day: '', hour: null });
   const [submitting, setSubmitting] = useState(false);
 
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
@@ -117,6 +120,10 @@ export default function RequestDetailScreen() {
       alertDialog('Campos requeridos', 'Ingresa el precio y una descripcion de tu propuesta');
       return;
     }
+    if (proposedDate.day && proposedDate.hour === null) {
+      alertDialog('Falta la hora', 'Elige a qué hora puedes ir ese día, o quita la fecha.');
+      return;
+    }
     setSubmitting(true);
     try {
       await api.post('/proposals', {
@@ -124,6 +131,7 @@ export default function RequestDetailScreen() {
         price: parseFloat(price),
         description,
         estimatedTime: estimatedTime || undefined,
+        proposedAt: proposedDate.day && proposedDate.hour !== null ? serviceIso(proposedDate.day, proposedDate.hour) : undefined,
         imageIds: selectedImageIds.length > 0 ? selectedImageIds : undefined,
         routeId: routeId || undefined,
       });
@@ -325,6 +333,11 @@ export default function RequestDetailScreen() {
               </View>
               <Text style={[styles.proposalDesc, { color: theme.textMuted }]}>{p.description}</Text>
               {p.estimatedTime && <Text style={[styles.proposalTime, { color: theme.textMuted }]}>Tiempo: {p.estimatedTime}</Text>}
+              {!!p.proposedAt && (
+                <Text style={[styles.proposalTime, { color: theme.text, fontWeight: '700' }]}>
+                  <Ionicons name="calendar" size={12} color={theme.text} /> Puede ir el {formatServiceDate(p.proposedAt)}
+                </Text>
+              )}
               {/* Oferta "En ruta": el ofertante ya pasa por aquí (el solicitante no ve su ruta) */}
               {p.viaRoute && (
                 <View style={styles.viaRouteTag}>
@@ -445,6 +458,14 @@ export default function RequestDetailScreen() {
             placeholder="Ej: 45 minutos"
             placeholderTextColor={theme.inputPlaceholder}
           />
+
+          <Text style={[styles.label, { color: theme.textMuted }]}>¿Cuándo puedes ir? (opcional)</Text>
+          {!!request.scheduledAt && (
+            <Text style={{ color: theme.textMuted, fontSize: 12, marginBottom: 6 }}>
+              Lo pidieron para el {formatServiceDate(request.scheduledAt)}. Si no puedes ese día, propón otro.
+            </Text>
+          )}
+          <ServiceDatePicker value={proposedDate} onChange={setProposedDate} />
 
           <Text style={[styles.label, { color: theme.textMuted }]}>Fotos para esta oferta (opcional, máx. 3)</Text>
           {myPortfolio.length > 0 ? (
