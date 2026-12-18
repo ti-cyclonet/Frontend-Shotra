@@ -68,6 +68,10 @@ export default function ContractDetailScreen() {
   const [payNote, setPayNote] = useState('');
   const [uploadingVoucher, setUploadingVoucher] = useState(false);
 
+  // Cancelar el contrato (cualquiera de las partes, antes de la entrega)
+  const [showCancel, setShowCancel] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+
   const load = useCallback(async () => {
     try {
       const [c, me] = await Promise.all([
@@ -93,6 +97,32 @@ export default function ContractDetailScreen() {
       alertDialog('Firma registrada', 'Tu firma quedo registrada en el contrato.');
     } catch (err: any) {
       alertDialog('Error', err.message || 'No se pudo firmar');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelContract = async () => {
+    const reason = cancelReason.trim();
+    if (reason.length < 5) {
+      alertDialog('Falta el motivo', 'Cuéntale a la otra parte por qué cancelas.');
+      return;
+    }
+    const ok = await confirmDialog(
+      'Cancelar contrato',
+      'La otra parte recibirá el aviso con tu motivo y el contrato no se podrá retomar. No se cobra comisión.',
+      'Cancelar contrato',
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await api.patch(`/contracts/${id}/cancel`, { reason });
+      setShowCancel(false);
+      setCancelReason('');
+      await load();
+      alertDialog('Contrato cancelado', 'Le avisamos a la otra parte.');
+    } catch (err: any) {
+      alertDialog('Error', err.message || 'No se pudo cancelar el contrato');
     } finally {
       setBusy(false);
     }
@@ -346,6 +376,46 @@ export default function ContractDetailScreen() {
           {isPendingConfirmation && isProvider && (
             <View style={[styles.infoBox, glass.card]}>
               <Text style={[styles.infoText, { color: theme.textMuted }]}>Marcaste el servicio como entregado. Esperando que el solicitante confirme la recepción y el pago.</Text>
+            </View>
+          )}
+          {contract.status === 'CANCELLED' && (
+            <View style={[styles.infoBox, glass.card]}>
+              <Text style={[styles.infoText, { color: theme.danger, fontWeight: '700' }]}>
+                {contract.cancelledById === myProfileId ? 'Cancelaste este contrato' : 'La otra parte canceló este contrato'}
+              </Text>
+              {!!contract.cancelReason && (
+                <Text style={[styles.infoText, { color: theme.textMuted, marginTop: 4 }]}>Motivo: {contract.cancelReason}</Text>
+              )}
+            </View>
+          )}
+          {['PENDING', 'SIGNED', 'IN_PROGRESS'].includes(contract.status) && !showCancel && (
+            <TouchableOpacity onPress={() => setShowCancel(true)} disabled={busy} style={{ alignSelf: 'center', paddingVertical: 12, paddingHorizontal: 16 }}
+              accessibilityRole="button">
+              <Text style={{ color: theme.danger, fontWeight: '600' }}>Cancelar contrato</Text>
+            </TouchableOpacity>
+          )}
+          {['PENDING', 'SIGNED', 'IN_PROGRESS'].includes(contract.status) && showCancel && (
+            <View style={[styles.infoBox, glass.card]}>
+              <Text style={[styles.infoText, { color: theme.text, fontWeight: '700', marginBottom: 8 }]}>¿Por qué cancelas?</Text>
+              <TextInput
+                style={[styles.textArea, { color: theme.text, backgroundColor: theme.inputBg, borderColor: theme.border }]}
+                value={cancelReason}
+                onChangeText={setCancelReason}
+                placeholder="Ej.: ya no necesito el servicio, no puedo ir en la fecha acordada..."
+                placeholderTextColor={theme.inputPlaceholder}
+                multiline
+                numberOfLines={3}
+                maxLength={500}
+                textAlignVertical="top"
+              />
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+                <TouchableOpacity style={[styles.completeBtn, { flex: 1, backgroundColor: theme.inputBg }]} onPress={() => setShowCancel(false)} disabled={busy}>
+                  <Text style={[styles.primaryBtnText, { color: theme.text }]}>Volver</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.completeBtn, { flex: 1, backgroundColor: theme.danger }]} onPress={cancelContract} disabled={busy}>
+                  <Text style={[styles.primaryBtnText, { color: '#fff' }]}>{busy ? 'Cancelando...' : 'Cancelar contrato'}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           )}
           {['COMPLETED', 'EVALUATED'].includes(contract.status) && (
