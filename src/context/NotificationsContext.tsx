@@ -79,6 +79,7 @@ const META_BY_TYPE: Record<string, { icon: any; color: string }> = {
   PROPOSAL_REJECTED: { icon: 'close-circle', color: '#e74c3c' },
   CONTRACT_SIGNED: { icon: 'create', color: '#3498db' },
   CONTRACT_COMPLETED: { icon: 'checkmark-done', color: '#2ecc71' },
+  CONTRACT_CANCELLED: { icon: 'close-circle', color: '#e74c3c' },
   NEW_RATING: { icon: 'star', color: '#f39c12' },
   RATING_REVEALED: { icon: 'star-half', color: '#f39c12' },
   NEW_MESSAGE: { icon: 'chatbubble-ellipses', color: '#9b59b6' },

@@ -13,6 +13,7 @@ const ICON_BY_TYPE: Record<string, any> = {
   PROPOSAL_REJECTED: 'close-circle',
   CONTRACT_SIGNED: 'create',
   CONTRACT_COMPLETED: 'checkmark-done',
+  CONTRACT_CANCELLED: 'close-circle',
   NEW_RATING: 'star',
   RATING_REVEALED: 'star-half',
   NEW_MESSAGE: 'chatbubble-ellipses',
