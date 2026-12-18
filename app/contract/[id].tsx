@@ -266,9 +266,9 @@ export default function ContractDetailScreen() {
         </View>
         <Text style={[styles.title, { color: theme.text }]}>{contract.request?.title}</Text>
         <Text style={[styles.category, { color: theme.textMuted }]}>{contract.request?.category?.name}</Text>
-        {!!contract.request?.scheduledAt && (
+        {!!(contract.scheduledAt ?? contract.request?.scheduledAt) && (
           <Text style={[styles.category, { color: theme.textMuted }]}>
-            <Ionicons name="calendar-outline" size={13} color={theme.textMuted} /> Para el {formatServiceDate(contract.request.scheduledAt)}
+            <Ionicons name="calendar-outline" size={13} color={theme.textMuted} /> Para el {formatServiceDate(contract.scheduledAt ?? contract.request.scheduledAt)}
           </Text>
         )}
         {!!contract.request?.equipmentTypeName && (
