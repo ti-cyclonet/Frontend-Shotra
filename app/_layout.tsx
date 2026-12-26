@@ -19,6 +19,7 @@ import { DialogProvider } from '../src/context/DialogProvider';
 import { ThemeProvider, useTheme } from '../src/context/ThemeProvider';
 import { useAuth } from '../src/context/AuthContext';
 import { setReturnTo } from '../src/navigation/returnTo';
+import { SaludoNavidad } from '../src/components/SaludoNavidad';
 import { muteAlertsFor } from '../src/services/dialog';
 
 function ThemedStack() {
@@ -125,6 +126,7 @@ export default function RootLayout() {
             <NotificationsProvider>
               <ChatProvider>
                 <ThemedStack />
+                <SaludoNavidad />
               </ChatProvider>
             </NotificationsProvider>
           </AuthProvider>
