@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-/** Del 1 de diciembre al 6 de enero, cada año (hora de Colombia, UTC-5). */
+/** Del 1 de diciembre de 2026 al 6 de enero de 2027 (hora de Colombia, UTC-5). */
 export function esTemporadaNavidad(ahora: Date = new Date()): boolean {
-  const mesDia = new Date(ahora.getTime() - 5 * 3600e3).toISOString().slice(5, 10);
-  return mesDia >= '12-01' || mesDia <= '01-06';
+  const hoy = new Date(ahora.getTime() - 5 * 3600e3).toISOString().slice(0, 10);
+  return hoy >= '2026-12-01' && hoy <= '2027-01-06';
 }
 
 /**
