@@ -9,6 +9,7 @@ import { useGlass } from '../../src/context/ThemeProvider';
 import { RATING_CRITERIA, REPEAT_QUESTION, RatingRole } from '../../src/components/Reputation';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 import { formatServiceDate } from '../../src/utils/serviceDate';
+import { ContractDispute, dueDateLabel } from '../../src/components/ContractDispute';
 
 const STATUS_LABEL: Record<string, string> = {
   PENDING: 'Pendiente de firma',
@@ -375,13 +376,15 @@ export default function ContractDetailScreen() {
           {/* Ofertante ya entregó, espera confirmación */}
           {isPendingConfirmation && isProvider && (
             <View style={[styles.infoBox, glass.card]}>
-              <Text style={[styles.infoText, { color: theme.textMuted }]}>Marcaste el servicio como entregado. Esperando que el solicitante confirme la recepción y el pago.</Text>
+              <Text style={[styles.infoText, { color: theme.textMuted }]}>Marcaste el servicio como entregado. Esperando que el solicitante confirme la recepción y el pago.{contract.confirmationDueAt ? ` Si no responde, se cierra solo el ${dueDateLabel(contract.confirmationDueAt)}.` : ''}</Text>
             </View>
           )}
           {contract.status === 'CANCELLED' && (
             <View style={[styles.infoBox, glass.card]}>
               <Text style={[styles.infoText, { color: theme.danger, fontWeight: '700' }]}>
-                {contract.cancelledById === myProfileId ? 'Cancelaste este contrato' : 'La otra parte canceló este contrato'}
+                {contract.dispute?.resolution === 'SUPPORT_CANCELLED'
+                  ? 'Soporte canceló este contrato'
+                  : contract.cancelledById === myProfileId ? 'Cancelaste este contrato' : 'La otra parte canceló este contrato'}
               </Text>
               {!!contract.cancelReason && (
                 <Text style={[styles.infoText, { color: theme.textMuted, marginTop: 4 }]}>Motivo: {contract.cancelReason}</Text>
@@ -421,18 +424,28 @@ export default function ContractDetailScreen() {
           {['COMPLETED', 'EVALUATED'].includes(contract.status) && (
             <View style={styles.infoBoxSuccess}>
               <Ionicons name="checkmark-circle" size={20} color="#2ecc71" />
-              <Text style={styles.infoTextSuccess}>Servicio completado y confirmado</Text>
+              <Text style={[styles.infoTextSuccess, { flexShrink: 1 }]}>
+                {contract.dispute?.resolution === 'SUPPORT_COMPLETED'
+                  ? `Soporte cerró el servicio: ${contract.dispute.resolutionNote}`
+                  : contract.autoConfirmedAt ? 'Servicio cerrado: venció el plazo para confirmar' : 'Servicio completado y confirmado'}
+              </Text>
             </View>
           )}
         </View>
       )}
 
-      {/* Solicitante: confirmar recepción + declarar pago (cuando activo o pendiente de confirmación) */}
-      {isRequester && (isActive || isPendingConfirmation) && (
+      {/* Problemas con la entrega: reportar, ver y resolver */}
+      {(isRequester || isProvider) && (
+        <ContractDispute contract={contract} myProfileId={myProfileId} isRequester={isRequester} onChanged={load} />
+      )}
+
+      {/* Solicitante: confirmar recepción + declarar pago (activo, por confirmar o con un problema que reportó él) */}
+      {isRequester && (isActive || isPendingConfirmation || (contract.status === 'DISPUTED' && contract.dispute?.openedById === myProfileId)) && (
         <View style={[styles.card, glass.card]}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Confirmar recepción y pago</Text>
           <Text style={[styles.proposalDesc, { color: theme.textMuted, marginBottom: 14 }]}>
             Confirma que recibiste el servicio y registra cómo pagaste ${contract.agreedPrice?.toLocaleString()} {contract.currency || 'COP'} al ofertante.
+            {isPendingConfirmation && contract.confirmationDueAt ? ` Tienes hasta el ${dueDateLabel(contract.confirmationDueAt)}; si no respondes, el servicio se da por recibido.` : ''}
           </Text>
 
           <Text style={[styles.ratingLabel, { color: theme.textMuted }]}>Método de pago</Text>

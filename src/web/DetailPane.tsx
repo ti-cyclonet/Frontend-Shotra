@@ -12,6 +12,7 @@ import ContractScreen from '../../app/contract/[id]';
 import ProviderScreen from '../../app/provider/[id]';
 import NotificationsScreen from '../../app/notifications';
 import AccountStatementScreen from '../../app/account-statement';
+import SupportScreen from '../../app/support';
 import EditProfileScreen from '../../app/edit-profile';
 import PortfolioSettingsScreen from '../../app/portfolio-settings';
 import MyRoutesScreen from '../../app/routes';
@@ -27,6 +28,7 @@ const ROUTES: { re: RegExp; param?: string; Screen: ComponentType; fullWidth?: b
   { re: /^\/provider\/([^/]+)$/, param: 'id', Screen: ProviderScreen },
   { re: /^\/notifications$/, Screen: NotificationsScreen },
   { re: /^\/account-statement$/, Screen: AccountStatementScreen },
+  { re: /^\/support$/, Screen: SupportScreen },
   { re: /^\/edit-profile$/, Screen: EditProfileScreen },
   { re: /^\/portfolio-settings$/, Screen: PortfolioSettingsScreen },
   { re: /^\/routes$/, Screen: MyRoutesScreen },
