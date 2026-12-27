@@ -18,6 +18,10 @@ const ICON_BY_TYPE: Record<string, any> = {
   RATING_REVEALED: 'star-half',
   NEW_MESSAGE: 'chatbubble-ellipses',
   ROUTE_MATCH: 'navigate',
+  NEW_REQUEST: 'flash',
+  CONFIRM_REMINDER: 'time',
+  CONTRACT_DISPUTED: 'alert-circle',
+  DISPUTE_RESOLVED: 'shield-checkmark',
 };
 
 function timeAgo(iso: string) {
@@ -46,6 +50,7 @@ export default function NotificationsScreen() {
     else if (n.entityType === 'contract' && n.entityId) nav.open(`/contract/${n.entityId}`);
     else if (n.entityType === 'request' && n.entityId) nav.open(`/request/${n.entityId}`);
     else if (n.entityType === 'route' && n.entityId) nav.open(`/routes/${n.entityId}`);
+    else if (n.entityType === 'support') nav.open('/support');
   };
 
   const handleClearAll = async () => {

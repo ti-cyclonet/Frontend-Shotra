@@ -30,6 +30,7 @@ const DETAIL_PATTERNS = [
   /^\/provider\/[^/]+$/,
   /^\/notifications$/,
   /^\/account-statement$/,
+  /^\/support$/,
   /^\/edit-profile$/,
   /^\/portfolio-settings$/,
   /^\/routes$/,

@@ -10,7 +10,7 @@
  */
 
 export const LEGAL_VERSIONS = {
-  terms: 'shotra-terminos-2026-12-04',
+  terms: 'shotra-terminos-2026-12-27',
   habeasData: 'cyclonet-datos-2026-09-25',
 } as const;
 
@@ -66,13 +66,14 @@ export const SHOTRA_TERMS: LegalDocument = {
       items: [
         'El pago del servicio se hace directamente entre las partes, por fuera de la aplicación (efectivo, transferencia, Nequi, Daviplata, PSE u otros). SHOTRA no recibe ni custodia ese dinero.',
         'Al finalizar, el Ofertante marca el servicio como entregado y el Solicitante confirma y declara el pago (medio, valor y, si quiere, un comprobante). Esa declaración es evidencia de lo ocurrido, no una garantía de pago.',
+        'Desde que el Ofertante marca la entrega, el Solicitante tiene 72 horas para confirmar o reportar un problema en la aplicación; antes de que venza el plazo le enviamos recordatorios. Si no responde, el servicio se da por recibido y completado.',
       ],
     },
     {
       heading: '5. Comisión de intermediación (solo Ofertantes)',
       items: [
         'Usar SHOTRA como Solicitante no tiene costo.',
-        'Por cada servicio completado (confirmado por ambas partes) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 %, con un tope de $50.000 por servicio. SHOTRA no tiene planes: todos los Ofertantes usan la aplicación completa y pagan la misma comisión.',
+        'Por cada servicio completado (confirmado por ambas partes, cerrado por vencimiento del plazo de confirmación o cerrado por soporte) el Ofertante reconoce a CycloNet S.A.S. una comisión sobre el precio acordado, según las tarifas vigentes publicadas en la aplicación. Hoy: 10 %, con un tope de $50.000 por servicio. SHOTRA no tiene planes: todos los Ofertantes usan la aplicación completa y pagan la misma comisión.',
         'Al registrarse, el Ofertante recibe un contrato de uso de SHOTRA. Las facturas de comisión se emiten sobre ese contrato.',
         'Las comisiones se acumulan y se facturan en el corte mensual (unos días antes del día 1) cuando el acumulado alcanza el mínimo vigente, hoy $12.000; si no lo alcanza, sigue acumulando para el mes siguiente. La factura se paga por FactoNet.',
         'Si una factura no se paga oportunamente, se pueden generar intereses de mora según la ley. A los 15 días del día de pago se suspende el contrato de uso y a los 20 se cancela, y con él el acceso a SHOTRA. El Ofertante conserva el acceso a FactoNet para pagar.',
@@ -97,7 +98,8 @@ export const SHOTRA_TERMS: LegalDocument = {
     {
       heading: '8. Desacuerdos entre las partes',
       paragraphs: [
-        'Las diferencias sobre un servicio se resuelven entre Ofertante y Solicitante. SHOTRA puede ayudar a mediar con base en el registro del servicio y la declaración de pago, sin actuar como árbitro ni garante. ' +
+        'Cualquiera de las partes puede reportar un problema mientras el servicio está por confirmar. Mientras esté abierto, el contrato no se cierra ni genera comisión. ' +
+        'Las diferencias sobre un servicio se resuelven entre Ofertante y Solicitante. SHOTRA puede ayudar a mediar con base en el registro del servicio y la declaración de pago, y decidir cómo queda registrado el contrato en la aplicación (completado o cancelado) y su comisión, sin actuar como árbitro ni garante. ' +
         'Como consumidor, puedes acudir a la Superintendencia de Industria y Comercio.',
       ],
     },
