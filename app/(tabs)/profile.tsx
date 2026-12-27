@@ -9,6 +9,8 @@ import { api } from '../../src/services/api';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, Card, PressableCard, Button, IconChip, Badge, SectionLabel, spacing, radius } from '../../src/components/ui';
 import { openRoute, headerTop } from '../../src/web/nav';
+import { currentPosition } from '../../src/services/routes';
+import { alertDialog } from '../../src/services/dialog';
 
 export default function ProfileScreen() {
   const { logout } = useAuth();
@@ -18,6 +20,8 @@ export default function ProfileScreen() {
   const [categories, setCategories] = useState<any[]>([]);
   const [addingSkill, setAddingSkill] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [isSupport, setIsSupport] = useState(false);
 
   // Comentarios recibidos: anónimos y por grupos (los demás aún no se muestran)
   const [feedback, setFeedback] = useState<{ released: any[]; pending: number; batchSize: number; releaseDays: number } | null>(null);
@@ -26,6 +30,7 @@ export default function ProfileScreen() {
     loadProfile();
     api.get('/categories/leaves').then(setCategories).catch(() => {});
     api.get('/ratings/me/feedback').then(setFeedback).catch(() => {});
+    api.get<{ isSupport: boolean }>('/support/me').then((r) => setIsSupport(!!r?.isSupport)).catch(() => {});
   }, []);
 
   const loadProfile = () => {
@@ -35,9 +40,41 @@ export default function ProfileScreen() {
   const toggleAvailability = async () => {
     try {
       const updated = await api.patch('/profiles/me/availability', {});
-      setProfile(updated);
+      setProfile((p: any) => ({ ...p, ...updated }));
+      // Sin ubicación no hay cómo saber qué solicitudes le quedan cerca
+      if (updated.isAvailable && updated.latitude == null) await saveLocation();
     } catch (err) {
       console.log('Error toggling availability', err);
+    }
+  };
+
+  const updateProfile = async (data: object) => {
+    const updated = await api.patch('/profiles/me', data);
+    setProfile((p: any) => ({ ...p, ...updated }));
+  };
+
+  /** Guarda dónde está como punto desde el que se miden las solicitudes cercanas. */
+  const saveLocation = async () => {
+    setLocating(true);
+    try {
+      const pos = await currentPosition();
+      if (!pos) {
+        alertDialog('Permiso necesario', 'Activa el permiso de ubicación para avisarte de solicitudes cercanas.');
+        return;
+      }
+      await updateProfile({ latitude: pos.lat, longitude: pos.lng });
+    } catch {
+      alertDialog('Error', 'No se pudo guardar tu ubicación.');
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const saveRadius = async (serviceRadius: number) => {
+    try {
+      await updateProfile({ serviceRadius });
+    } catch {
+      alertDialog('Error', 'No se pudo guardar la distancia.');
     }
   };
 
@@ -151,7 +188,7 @@ export default function ProfileScreen() {
                 <IconChip icon="flash" color={profile?.isAvailable ? 'green' : 'neutral'} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong">Listo para ganar</Text>
-                  <Text variant="caption" muted>Recibe solicitudes cercanas</Text>
+                  <Text variant="caption" muted>Te avisamos de solicitudes cercanas de tus servicios</Text>
                 </View>
               </View>
               <Switch
@@ -161,6 +198,40 @@ export default function ProfileScreen() {
                 thumbColor="#fff"
               />
             </View>
+            {profile?.isAvailable && (
+              <View style={[styles.zone, { borderTopColor: theme.glassBorder }]}>
+                {profile.latitude == null && (
+                  <Text variant="caption" style={{ color: theme.danger }}>
+                    Falta tu ubicación: sin ella no podemos avisarte de solicitudes cercanas.
+                  </Text>
+                )}
+                <Button
+                  label={locating ? 'Guardando...' : profile.latitude == null ? 'Usar mi ubicación actual' : 'Actualizar mi ubicación'}
+                  variant="ghost"
+                  icon="locate-outline"
+                  onPress={saveLocation}
+                  disabled={locating}
+                />
+                <Text variant="caption" muted>Hasta qué distancia te desplazas</Text>
+                <View style={styles.radiusRow}>
+                  {[5, 10, 20, 50].map((km) => {
+                    const sel = profile.serviceRadius === km;
+                    return (
+                      <TouchableOpacity
+                        key={km}
+                        onPress={() => saveRadius(km)}
+                        style={[styles.radiusChip, { borderColor: sel ? theme.accent : theme.border }]}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: sel }}
+                      >
+                        <Text variant="bodyStrong" style={{ color: sel ? theme.accent : theme.textMuted }}>{km} km</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <Text variant="caption" muted>Tu ubicación solo se usa para esto: nadie más la ve.</Text>
+              </View>
+            )}
           </Card>
         </Animated.View>
       )}
@@ -260,6 +331,16 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
           </PressableCard>
         )}
+        {isSupport && (
+          <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/support')} style={[styles.navRow, { marginTop: spacing[2] }]}>
+            <IconChip icon="shield-checkmark-outline" color="blue" />
+            <View style={{ flex: 1 }}>
+              <Text variant="bodyStrong">Soporte</Text>
+              <Text variant="caption" muted>Problemas reportados y métricas</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+          </PressableCard>
+        )}
       </Animated.View>
 
       {!profile?.isProvider && (
@@ -335,6 +416,9 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 32 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing[3] },
   toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  zone: { borderTopWidth: 1, marginTop: spacing[3], paddingTop: spacing[3], gap: spacing[2] },
+  radiusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },
+  radiusChip: { borderWidth: 1.5, borderRadius: radius.lg, paddingHorizontal: spacing[3], paddingVertical: spacing[2] },
   skillItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing[3] },
   navRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },

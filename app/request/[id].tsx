@@ -228,6 +228,15 @@ export default function RequestDetailScreen() {
           </View>
         )}
 
+        {request.isRequester && request.alertedProviders > 0 && ['PUBLISHED', 'IN_PROPOSALS'].includes(request.status) && (
+          <View style={styles.infoRow}>
+            <Ionicons name="notifications" size={16} color={theme.textMuted} />
+            <Text style={[styles.infoText, { color: theme.textMuted }]}>
+              Avisamos a {request.alertedProviders} {request.alertedProviders === 1 ? 'ofertante' : 'ofertantes'} de esta solicitud
+            </Text>
+          </View>
+        )}
+
         {/* Mapa de trayecto: solo si la categoría es de recogida -> entrega y hay al menos un punto */}
         {(request.originLatitude || request.latitude) && (
           <View style={{ marginTop: spacing[3] }}>
