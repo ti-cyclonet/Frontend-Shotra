@@ -5,6 +5,7 @@ import { api } from '../../src/services/api';
 import { confirmDialog, alertDialog } from '../../src/services/dialog';
 import { useGlass } from '../../src/context/ThemeProvider';
 import { RouteMapView } from '../../src/components/RouteMapView';
+import { RequestQuestions } from '../../src/components/RequestQuestions';
 import { ReputationLine } from '../../src/components/Reputation';
 import { packageLabel } from '../../src/services/routes';
 import { spacing } from '../../src/components/ui';
@@ -350,6 +351,8 @@ export default function RequestDetailScreen() {
             </TouchableOpacity>
           );
         })()}
+
+      <RequestQuestions requestId={request.id} requesterName={request.requester?.displayName} />
 
       {/* Propuestas existentes */}
       {request.proposals?.length > 0 && (
