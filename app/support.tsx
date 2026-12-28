@@ -16,6 +16,8 @@ interface Metrics {
   requestsHired: number;
   requestsDirect: number;
   requestsRehired: number;
+  questionsAsked: number;
+  questionsAnswered: number;
   contractsCompleted: number;
   contractsAutoClosed: number;
   contractsCancelled: number;
@@ -86,6 +88,8 @@ export default function SupportScreen() {
         ['Contratadas', percent(metrics.requestsHired, metrics.requests)],
         ['Enviadas a un ofertante conocido', String(metrics.requestsDirect)],
         ['Recontratadas con esa persona', percent(metrics.requestsRehired, metrics.requestsDirect)],
+        ['Preguntas de ofertantes', String(metrics.questionsAsked)],
+        ['Preguntas respondidas', percent(metrics.questionsAnswered, metrics.questionsAsked)],
         ['Tiempo hasta la primera oferta (mediana)', duration(metrics.medianMinutesToFirstOffer)],
         ['Servicios completados', String(metrics.contractsCompleted)],
         ['Cerrados por plazo', percent(metrics.contractsAutoClosed, metrics.contractsCompleted)],

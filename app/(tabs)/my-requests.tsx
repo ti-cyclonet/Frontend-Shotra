@@ -130,6 +130,14 @@ export default function ActivityScreen() {
           <IconChip icon="people-outline" color="red" size={30} />
           <Text variant="captionStrong" color={theme.accent}>{item._count?.proposals || 0} propuestas recibidas</Text>
         </View>
+        {item.pendingQuestions > 0 && CANCELABLE.includes(item.status) && !isExpired(item) && (
+          <View style={styles.questionsRow}>
+            <IconChip icon="help-circle-outline" color="amber" size={30} />
+            <Text variant="captionStrong">
+              {item.pendingQuestions === 1 ? '1 pregunta por responder' : `${item.pendingQuestions} preguntas por responder`}
+            </Text>
+          </View>
+        )}
         {isExpired(item) && !item.contract && (
           <Button
             label="Volver a publicar"
@@ -255,6 +263,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: spacing[5], paddingTop: spacing[2], paddingBottom: 120 },
   card: { marginBottom: spacing[3] },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  questionsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginTop: spacing[2] },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2], marginTop: spacing[3], paddingTop: spacing[3], borderTopWidth: 1 },
   empty: { alignItems: 'center', paddingTop: 100, paddingHorizontal: spacing[6] },
 });

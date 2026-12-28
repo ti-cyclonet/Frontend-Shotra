@@ -24,6 +24,8 @@ const ICON_BY_TYPE: Record<string, any> = {
   DISPUTE_RESOLVED: 'shield-checkmark',
   DIRECT_REQUEST: 'heart',
   REQUEST_OPENED: 'megaphone',
+  NEW_QUESTION: 'help-circle',
+  QUESTION_ANSWERED: 'chatbox-ellipses',
 };
 
 function timeAgo(iso: string) {
