@@ -1,6 +1,6 @@
 import { View, TouchableOpacity, StyleSheet, ScrollView, Modal, FlatList, Pressable, TextInput, ActivityIndicator } from 'react-native';
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { api } from '../../src/services/api';
@@ -80,6 +80,9 @@ export default function CreateRequestScreen() {
   const [budgetMax, setBudgetMax] = useState('');
   const [isUrgent, setIsUrgent] = useState(false);
   const [loading, setLoading] = useState(false);
+  // "Volver a contratar": se envía primero solo a quien hizo ese contrato
+  const { rehire } = useLocalSearchParams<{ rehire?: string }>();
+  const [invited, setInvited] = useState<{ id: string; name: string } | null>(null);
 
   // ─── Trayecto (solo para categorias con requiresRoute) ─────────────────────
   const [destAddress, setDestAddress] = useState('');
@@ -88,6 +91,8 @@ export default function CreateRequestScreen() {
   const [geocodeFailed, setGeocodeFailed] = useState(false);
   const geocodeTimer = useRef<any>(null);
   const [originCoords, setOriginCoords] = useState<RoutePoint | null>(null);
+  // Dirección escrita de la recogida al repetir un trabajo (con GPS no hay)
+  const [originAddress, setOriginAddress] = useState('');
   const [gettingLocation, setGettingLocation] = useState(false);
   const [packageSize, setPackageSize] = useState<PackageSize>('SMALL');
   // ─── Fecha del servicio (opcional): llega a la agenda del técnico en Magenta ──
@@ -114,6 +119,40 @@ export default function CreateRequestScreen() {
   useEffect(() => {
     api.get('/categories/leaves').then(setCategories).catch(() => {});
   }, []);
+
+  // Copia los datos del trabajo anterior; todo se puede cambiar antes de enviar
+  useEffect(() => {
+    if (!rehire) return;
+    let cancelled = false;
+    api.get<any>(`/contracts/${rehire}`).then((c) => {
+      if (cancelled) return;
+      const r = c.request;
+      setInvited({ id: c.providerId, name: c.proposal?.provider?.displayName || 'el ofertante' });
+      setSelectedCategory(r.categoryId);
+      setTitle(r.title);
+      setDescription(r.description);
+      setBudgetMin('');
+      setBudgetMax(String(c.agreedPrice ?? ''));
+      setIsUrgent(false);
+      setServiceDay(''); setServiceHour(null);
+      setDestAddress(r.address || '');
+      setDestCoords(r.latitude != null && r.longitude != null ? { lat: r.latitude, lng: r.longitude } : null);
+      setOriginCoords(r.originLatitude != null && r.originLongitude != null ? { lat: r.originLatitude, lng: r.originLongitude } : null);
+      setOriginAddress(r.originAddress || '');
+      setGeocodeFailed(false);
+      setPackageSize(r.packageSize || 'SMALL');
+      setEquipmentKey(r.equipmentTypeKey || '');
+      setEquipmentBrand(r.equipmentBrand || ''); setEquipmentModel(r.equipmentModel || ''); setEquipmentLocation(r.equipmentLocation || '');
+    }).catch((e) => {
+      if (!cancelled) alertDialog('No se pudo cargar el trabajo anterior', e?.message || 'Intenta de nuevo.');
+    });
+    return () => { cancelled = true; };
+  }, [rehire]);
+
+  const clearInvited = () => {
+    setInvited(null);
+    router.setParams({ rehire: '' });
+  };
 
   const selected = useMemo(() => categories.find((c) => c.id === selectedCategory), [categories, selectedCategory]);
 
@@ -206,6 +245,7 @@ export default function CreateRequestScreen() {
         budgetMin: budgetMin ? parseFloat(budgetMin) : undefined,
         budgetMax: budgetMax ? parseFloat(budgetMax) : undefined,
         isUrgent,
+        invitedProviderId: invited?.id,
         ...(serviceDay && serviceHour !== null ? { scheduledAt: serviceIso(serviceDay, serviceHour) } : {}),
         ...(requiresRoute && destCoords
           ? { address: destAddress.trim(), latitude: destCoords.lat, longitude: destCoords.lng, packageSize }
@@ -225,14 +265,16 @@ export default function CreateRequestScreen() {
           ? {
               originLatitude: originCoords.lat,
               originLongitude: originCoords.lng,
-              originAddress: 'Punto de recogida (GPS)',
+              originAddress: originAddress || 'Punto de recogida (GPS)',
             }
           : {}),
       });
-      alertDialog('Publicada', 'Tu solicitud ha sido publicada. Los ofertantes cercanos seran notificados.');
+      if (invited) alertDialog('Enviada', `${invited.name} ya recibió tu solicitud. Te avisaremos cuando responda.`);
+      else alertDialog('Publicada', 'Tu solicitud ha sido publicada. Los ofertantes cercanos seran notificados.');
+      clearInvited();
       setTitle(''); setDescription(''); setBudgetMin(''); setBudgetMax('');
       setSelectedCategory(''); setIsUrgent(false);
-      setDestAddress(''); setDestCoords(null); setOriginCoords(null); setGeocodeFailed(false);
+      setDestAddress(''); setDestCoords(null); setOriginCoords(null); setOriginAddress(''); setGeocodeFailed(false);
       setPackageSize('SMALL');
       setEquipmentKey(''); setEquipmentBrand(''); setEquipmentModel(''); setEquipmentLocation('');
       setServiceDay(''); setServiceHour(null);
@@ -298,6 +340,7 @@ export default function CreateRequestScreen() {
       }
       const pos = await Location.getCurrentPositionAsync({});
       setOriginCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      setOriginAddress('');
     } catch {
       alertDialog('Error', 'No se pudo obtener tu ubicación.');
     } finally {
@@ -310,6 +353,21 @@ export default function CreateRequestScreen() {
       <Text variant="sectionLabel" muted>Shotra</Text>
       <Text variant="h1">Publicar solicitud</Text>
       <Text variant="body" muted style={{ marginTop: 4 }}>Describe lo que necesitas y recibe propuestas</Text>
+
+      {invited && (
+        <Card padding={14} rounded={radius.lg} style={styles.invited}>
+          <IconChip icon="heart" color="red" />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Para {invited.name}</Text>
+            <Text variant="caption" muted>
+              La recibe primero solo esa persona. Si no puede o no responde en {isUrgent ? '2 horas' : '24 horas'} (menos si la fecha está cerca), la abrimos a los demás.
+            </Text>
+          </View>
+          <TouchableOpacity onPress={clearInvited} style={styles.invitedClose} accessibilityRole="button" accessibilityLabel="Publicar para todos">
+            <Ionicons name="close-circle" size={22} color={theme.textMuted} />
+          </TouchableOpacity>
+        </Card>
+      )}
 
       {/* Categoria */}
       <SectionLabel>Categoria *</SectionLabel>
@@ -539,9 +597,9 @@ export default function CreateRequestScreen() {
       </PressableCard>
 
       <Button
-        label={loading ? 'Publicando...' : 'Publicar solicitud'}
+        label={loading ? 'Enviando...' : invited ? `Enviar a ${invited.name}` : 'Publicar solicitud'}
         variant="gradient"
-        icon="megaphone"
+        icon={invited ? 'paper-plane' : 'megaphone'}
         fullWidth
         loading={loading}
         onPress={handleSubmit}
@@ -618,6 +676,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing[3] },
   half: { flex: 1 },
   geoStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginTop: spacing[2] },
+  invited: { flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginTop: spacing[4] },
+  invitedClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   selector: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   sizeRow: { flexDirection: 'row', gap: spacing[2] },
   equipGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] },

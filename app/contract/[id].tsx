@@ -9,6 +9,7 @@ import { useGlass } from '../../src/context/ThemeProvider';
 import { RATING_CRITERIA, REPEAT_QUESTION, RatingRole } from '../../src/components/Reputation';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 import { formatServiceDate } from '../../src/utils/serviceDate';
+import { RehireActions } from '../../src/components/RehireActions';
 import { ContractDispute, dueDateLabel } from '../../src/components/ContractDispute';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -432,6 +433,10 @@ export default function ContractDetailScreen() {
             </View>
           )}
         </View>
+      )}
+
+      {isRequester && ['COMPLETED', 'EVALUATED'].includes(contract.status) && (
+        <RehireActions contractId={contract.id} providerId={contract.providerId} />
       )}
 
       {/* Problemas con la entrega: reportar, ver y resolver */}

@@ -22,6 +22,8 @@ const ICON_BY_TYPE: Record<string, any> = {
   CONFIRM_REMINDER: 'time',
   CONTRACT_DISPUTED: 'alert-circle',
   DISPUTE_RESOLVED: 'shield-checkmark',
+  DIRECT_REQUEST: 'heart',
+  REQUEST_OPENED: 'megaphone',
 };
 
 function timeAgo(iso: string) {
