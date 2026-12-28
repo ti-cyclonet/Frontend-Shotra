@@ -31,6 +31,7 @@ const DETAIL_PATTERNS = [
   /^\/notifications$/,
   /^\/account-statement$/,
   /^\/support$/,
+  /^\/favorites$/,
   /^\/edit-profile$/,
   /^\/portfolio-settings$/,
   /^\/routes$/,
