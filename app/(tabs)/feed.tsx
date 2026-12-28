@@ -98,10 +98,13 @@ interface ServiceRequest {
   _count?: { proposals: number };
   distance?: number;
   createdAt: string;
+  invitedUntil?: string | null;
 }
 
 export default function FeedScreen() {
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
+  // Las que un cliente anterior me envió solo a mí: van de primeras
+  const [direct, setDirect] = useState<ServiceRequest[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const { unread } = useNotifications();
@@ -112,6 +115,7 @@ export default function FeedScreen() {
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadFeed = useCallback(async () => {
+    api.get<ServiceRequest[]>('/requests/direct').then(setDirect).catch(() => {});
     try {
       const data = await api.get<ServiceRequest[]>('/requests');
       setRequests(data);
@@ -158,9 +162,10 @@ export default function FeedScreen() {
             <IconChip icon={categoryIcon(item.category?.name)} size={34} rounded={radius.md} />
             <Text variant="captionStrong" style={{ marginLeft: spacing[2] }}>{item.category?.name}</Text>
           </View>
-          {item.isUrgent && (
-            <Badge label="Urgente" color="red" />
-          )}
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {!!item.invitedUntil && <Badge label="Solo para ti" color="green" />}
+            {item.isUrgent && <Badge label="Urgente" color="red" />}
+          </View>
         </View>
         <Text variant="cardTitle" style={{ marginBottom: 4 }}>{item.title}</Text>
         <Text variant="body" muted numberOfLines={2} style={{ marginBottom: spacing[3] }}>{item.description}</Text>
@@ -206,7 +211,7 @@ export default function FeedScreen() {
         {!wide && <NotificationBell unread={unread} onPress={() => openRoute('/notifications')} accent={theme.accent} text={theme.text} />}
       </View>
       <FlatList
-        data={requests}
+        data={[...direct, ...requests.filter((r) => !direct.some((d) => d.id === r.id))]}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}

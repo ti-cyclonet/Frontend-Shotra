@@ -13,6 +13,7 @@ import ProviderScreen from '../../app/provider/[id]';
 import NotificationsScreen from '../../app/notifications';
 import AccountStatementScreen from '../../app/account-statement';
 import SupportScreen from '../../app/support';
+import FavoritesScreen from '../../app/favorites';
 import EditProfileScreen from '../../app/edit-profile';
 import PortfolioSettingsScreen from '../../app/portfolio-settings';
 import MyRoutesScreen from '../../app/routes';
@@ -29,6 +30,7 @@ const ROUTES: { re: RegExp; param?: string; Screen: ComponentType; fullWidth?: b
   { re: /^\/notifications$/, Screen: NotificationsScreen },
   { re: /^\/account-statement$/, Screen: AccountStatementScreen },
   { re: /^\/support$/, Screen: SupportScreen },
+  { re: /^\/favorites$/, Screen: FavoritesScreen },
   { re: /^\/edit-profile$/, Screen: EditProfileScreen },
   { re: /^\/portfolio-settings$/, Screen: PortfolioSettingsScreen },
   { re: /^\/routes$/, Screen: MyRoutesScreen },

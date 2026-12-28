@@ -115,6 +115,21 @@ export default function RequestDetailScreen() {
     }
   };
 
+  // Solicitud directa: el elegido no puede tomarla, o el solicitante no quiere esperar más
+  const changeDirect = async (action: 'decline' | 'open') => {
+    const ok = action === 'decline'
+      ? await confirmDialog('No puedo tomarla', 'Le avisaremos al solicitante y la abriremos a otros ofertantes.', 'Confirmar')
+      : await confirmDialog('Abrir a todos', 'La verán los demás ofertantes y podrás recibir más propuestas.', 'Abrir');
+    if (!ok) return;
+    try {
+      const res: any = await api.patch(`/requests/${id}/${action}`, {});
+      alertDialog('Listo', res?.message || 'Solicitud actualizada.');
+      setRequest(await api.get(`/requests/${id}`));
+    } catch (err: any) {
+      alertDialog('Error', err.message || 'No se pudo actualizar la solicitud');
+    }
+  };
+
   const submitProposal = async () => {
     if (!price || !description) {
       alertDialog('Campos requeridos', 'Ingresa el precio y una descripcion de tu propuesta');
@@ -154,6 +169,13 @@ export default function RequestDetailScreen() {
   if (!request) {
     return <View style={[styles.container, { backgroundColor: theme.background }]}><Text style={[styles.loadingText, { color: theme.textMuted }]}>Solicitud no encontrada</Text></View>;
   }
+
+  const isDirect = !!request.invitedUntil && ['PUBLISHED', 'IN_PROPOSALS'].includes(request.status);
+  const directLimit = request.invitedUntil
+    ? new Date(request.invitedUntil).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+    : '';
+  // Oferta vigente del elegido (la única posible mientras es directa)
+  const iProposed = isDirect && request.proposals?.some((p: any) => p.status === 'PENDING');
 
   return (
     <>
@@ -274,6 +296,22 @@ export default function RequestDetailScreen() {
             Esta publicación venció y ya no recibe propuestas.
             {myProfileId === request.requester?.id ? ' Puedes volver a publicarla desde Mis solicitudes.' : ''}
           </Text>
+        </View>
+      ) : isDirect ? (
+        <View style={[styles.expiryBanner, { backgroundColor: theme.glassBorder, flexWrap: 'wrap' }]}>
+          <Ionicons name="heart" size={18} color={theme.accent} />
+          <Text style={[styles.expiryText, { color: theme.text }]}>
+            {request.isInvited
+              ? `${request.requester?.displayName} te la envió solo a ti.${iProposed ? '' : ` Responde antes del ${directLimit}; después se abre a otros ofertantes.`}`
+              : iProposed
+                ? `Solo la ve ${request.invitedProvider?.displayName}, que ya te envió su propuesta.`
+                : `Solo la ve ${request.invitedProvider?.displayName}. Si no responde antes del ${directLimit}, la abrimos a los demás ofertantes.`}
+          </Text>
+          {(request.isRequester || (request.isInvited && !iProposed)) && (
+            <TouchableOpacity onPress={() => changeDirect(request.isRequester ? 'open' : 'decline')} style={styles.directBtn} accessibilityRole="button">
+              <Text style={{ color: theme.accent, fontWeight: '700' }}>{request.isRequester ? 'Abrirla a todos ya' : 'No puedo tomarla'}</Text>
+            </TouchableOpacity>
+          )}
         </View>
       ) : request.closesAt && new Date(request.closesAt).getTime() > Date.now() ? (
         <View style={[styles.expiryBanner, { backgroundColor: theme.glassBorder }]}>
@@ -577,6 +615,7 @@ const styles = StyleSheet.create({
   contractButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, padding: 16, marginBottom: 20 },
   contractButtonText: { fontSize: 15, fontWeight: '800' },
   expiryBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, padding: 12, marginBottom: 16 },
+  directBtn: { width: '100%', minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   expiryText: { flex: 1, fontSize: 13, lineHeight: 18 },
   // Form
   formSection: { borderRadius: 16, padding: 18, marginBottom: 20, borderWidth: 1 },

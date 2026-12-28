@@ -310,6 +310,14 @@ export default function ProfileScreen() {
           </View>
           <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
         </PressableCard>
+        <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/favorites')} style={[styles.navRow, { marginTop: spacing[2] }]}>
+          <IconChip icon="heart-outline" color="red" />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Mis ofertantes</Text>
+            <Text variant="caption" muted>Vuelve a contratar a quien ya te cumplió</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+        </PressableCard>
         {profile?.isProvider && (
           <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/portfolio-settings')} style={[styles.navRow, { marginTop: spacing[2] }]}>
             <IconChip icon="images-outline" color="green" />
