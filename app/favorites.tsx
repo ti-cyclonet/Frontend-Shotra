@@ -82,7 +82,10 @@ export default function FavoritesScreen() {
             {p.isProvider ? (
               <>
                 {!p.isAvailable && <Text variant="caption" muted style={{ marginTop: 4 }}>Ahora no está disponible; puede tardar en responder.</Text>}
-                <Button label="Volver a contratar" size="sm" icon="refresh" onPress={() => rehire(p.lastJob.contractId)} style={{ marginTop: spacing[3] }} />
+                <View style={styles.actions}>
+                  <Button label="Volver a contratar" size="sm" icon="refresh" onPress={() => rehire(p.lastJob.contractId)} style={{ flexGrow: 1 }} />
+                  <Button label="Repetir" variant="outline" size="sm" icon="repeat" onPress={() => nav.open(`/repeat/${p.lastJob.contractId}`)} style={{ flexGrow: 1 }} />
+                </View>
               </>
             ) : (
               <Text variant="caption" muted style={{ marginTop: spacing[2] }}>Ya no ofrece servicios en Shotra.</Text>
@@ -99,6 +102,7 @@ const styles = StyleSheet.create({
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: spacing[5], paddingBottom: 60 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], marginTop: spacing[3] },
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   empty: { alignItems: 'center', paddingTop: 80, paddingHorizontal: spacing[5] },
 });

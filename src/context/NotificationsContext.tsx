@@ -19,6 +19,7 @@ function openEntity(n: { entityType?: string; entityId?: string }): void {
   else if (n.entityType === 'request' && n.entityId) openRoute(`/request/${n.entityId}`);
   // Pedido en ruta (ROUTE_MATCH): abre la ruta con sus pedidos sugeridos
   else if (n.entityType === 'route' && n.entityId) openRoute(`/routes/${n.entityId}`);
+  else if (n.entityType === 'series') openRoute('/series');
   else if (n.entityType === 'support') openRoute('/support');
 }
 

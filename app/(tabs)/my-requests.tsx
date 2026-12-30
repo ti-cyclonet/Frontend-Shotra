@@ -6,6 +6,7 @@ import { api } from '../../src/services/api';
 import { confirmDialog, alertDialog } from '../../src/services/dialog';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, PressableCard, Badge, IconChip, Button, spacing, radius, typography } from '../../src/components/ui';
+import { formatServiceDate, frequencyLabel } from '../../src/utils/serviceDate';
 import { openRoute, headerTop, useActiveDetail } from '../../src/web/nav';
 
 type Tab = 'requests' | 'proposals';
@@ -124,7 +125,7 @@ export default function ActivityScreen() {
           />
         </View>
         <Text variant="caption" muted style={{ marginTop: 4 }}>
-          {item.category?.name}{item.invitedUntil && item.invitedProvider && CANCELABLE.includes(item.status) ? ` · Solo para ${item.invitedProvider.displayName}` : closesLabel(item) ? ` · ${closesLabel(item)}` : ''}
+          {item.category?.name}{item.series ? ` · ${frequencyLabel(item.series.frequency)}` : ''}{item.scheduledAt && item.series ? ` · ${formatServiceDate(item.scheduledAt)}` : ''}{item.invitedUntil && item.invitedProvider && CANCELABLE.includes(item.status) ? ` · Solo para ${item.invitedProvider.displayName}` : closesLabel(item) ? ` · ${closesLabel(item)}` : ''}
         </Text>
         <View style={[styles.footerRow, { borderTopColor: theme.glassBorder }]}>
           <IconChip icon="people-outline" color="red" size={30} />

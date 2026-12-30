@@ -318,6 +318,14 @@ export default function ProfileScreen() {
           </View>
           <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
         </PressableCard>
+        <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/series')} style={[styles.navRow, { marginTop: spacing[2] }]}>
+          <IconChip icon="calendar-outline" color="amber" />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Servicios programados</Text>
+            <Text variant="caption" muted>Próximas fechas y servicios que se repiten</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+        </PressableCard>
         {profile?.isProvider && (
           <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/portfolio-settings')} style={[styles.navRow, { marginTop: spacing[2] }]}>
             <IconChip icon="images-outline" color="green" />
