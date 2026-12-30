@@ -9,6 +9,7 @@ import { useGlass } from '../../src/context/ThemeProvider';
 import { RATING_CRITERIA, REPEAT_QUESTION, RatingRole } from '../../src/components/Reputation';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 import { formatServiceDate } from '../../src/utils/serviceDate';
+import { DeliveryPhotos } from '../../src/components/DeliveryPhotos';
 import { RehireActions } from '../../src/components/RehireActions';
 import { ContractDispute, dueDateLabel } from '../../src/components/ContractDispute';
 
@@ -125,26 +126,6 @@ export default function ContractDetailScreen() {
       alertDialog('Contrato cancelado', 'Le avisamos a la otra parte.');
     } catch (err: any) {
       alertDialog('Error', err.message || 'No se pudo cancelar el contrato');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Paso 1 (ofertante): marcar entregado
-  const markDelivered = async () => {
-    const ok = await confirmDialog(
-      'Marcar como entregado',
-      'Confirmas que ya entregaste el servicio? El solicitante deberá confirmar la recepción y el pago.',
-      'Marcar entregado',
-    );
-    if (!ok) return;
-    setBusy(true);
-    try {
-      await api.patch(`/contracts/${id}/deliver`, {});
-      await load();
-      alertDialog('Entrega registrada', 'Esperando que el solicitante confirme la recepción.');
-    } catch (err: any) {
-      alertDialog('Error', err.message || 'No se pudo marcar la entrega');
     } finally {
       setBusy(false);
     }
@@ -353,6 +334,9 @@ export default function ContractDetailScreen() {
         </View>
       )}
 
+      {/* Entrega: el ofertante la marca aquí, con fotos; las dos partes las ven después */}
+      {(isRequester || isProvider) && <DeliveryPhotos contract={contract} isProvider={isProvider} onChanged={load} />}
+
       {/* Acciones */}
       {(isRequester || isProvider) && (
         <View style={styles.actions}>
@@ -366,13 +350,6 @@ export default function ContractDetailScreen() {
             <View style={[styles.infoBox, glass.card]}>
               <Text style={[styles.infoText, { color: theme.textMuted }]}>Ya firmaste. Esperando la firma de la otra parte.</Text>
             </View>
-          )}
-          {/* Ofertante activo: puede marcar entregado */}
-          {isActive && isProvider && (
-            <TouchableOpacity style={[styles.completeBtn, { backgroundColor: theme.success }]} onPress={markDelivered} disabled={busy}>
-              <Ionicons name="checkmark-done" size={18} color="#fff" />
-              <Text style={[styles.primaryBtnText, { color: '#fff' }]}>{busy ? 'Procesando...' : 'Marcar como entregado'}</Text>
-            </TouchableOpacity>
           )}
           {/* Ofertante ya entregó, espera confirmación */}
           {isPendingConfirmation && isProvider && (

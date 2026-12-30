@@ -6,6 +6,7 @@ import { api } from '../src/services/api';
 import { alertDialog, confirmDialog } from '../src/services/dialog';
 import { useGlass } from '../src/context/ThemeProvider';
 import { disputeReasonLabel } from '../src/components/ContractDispute';
+import { PhotoStrip } from '../src/components/DeliveryPhotos';
 import { useNav, headerTop } from '../src/web/nav';
 
 interface Metrics {
@@ -22,6 +23,7 @@ interface Metrics {
   questionsAsked: number;
   questionsAnswered: number;
   contractsCompleted: number;
+  contractsWithPhoto: number;
   contractsAutoClosed: number;
   contractsCancelled: number;
   commissionAccrued: number;
@@ -97,6 +99,7 @@ export default function SupportScreen() {
         ['Preguntas respondidas', percent(metrics.questionsAnswered, metrics.questionsAsked)],
         ['Tiempo hasta la primera oferta (mediana)', duration(metrics.medianMinutesToFirstOffer)],
         ['Servicios completados', String(metrics.contractsCompleted)],
+        ['Con foto de la entrega', percent(metrics.contractsWithPhoto ?? 0, metrics.contractsCompleted)],
         ['Cerrados por plazo', percent(metrics.contractsAutoClosed, metrics.contractsCompleted)],
         ['Contratos cancelados', String(metrics.contractsCancelled)],
         ['Comisión generada', money(metrics.commissionAccrued)],
@@ -154,6 +157,10 @@ export default function SupportScreen() {
                 {d.openedBy === 'REQUESTER' ? 'El solicitante' : 'El ofertante'}: {disputeReasonLabel(d.reason)}
               </Text>
               <Text style={[styles.body, { color: theme.textMuted, marginBottom: 10 }]}>{d.description}</Text>
+              {!!d.contract.deliveryNote && <Text style={[styles.body, { color: theme.text }]}>Nota de entrega: «{d.contract.deliveryNote}»</Text>}
+              {d.contract.deliveryPhotos?.length > 0
+                ? <PhotoStrip photos={d.contract.deliveryPhotos} />
+                : <Text style={[styles.body, { color: theme.textMuted, marginBottom: 10 }]}>Sin fotos de la entrega.</Text>}
               {person('Solicitante', d.requester)}
               {person('Ofertante', d.provider)}
               {selected === d.id ? (
