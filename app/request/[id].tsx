@@ -7,10 +7,11 @@ import { useGlass } from '../../src/context/ThemeProvider';
 import { RouteMapView } from '../../src/components/RouteMapView';
 import { RequestQuestions } from '../../src/components/RequestQuestions';
 import { ReputationLine } from '../../src/components/Reputation';
+import { confirmSeriesDate } from '../../src/services/series';
 import { packageLabel } from '../../src/services/routes';
 import { spacing } from '../../src/components/ui';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
-import { formatServiceDate, serviceIso } from '../../src/utils/serviceDate';
+import { formatServiceDate, frequencyLabel, serviceIso } from '../../src/utils/serviceDate';
 import { ServiceDatePicker, ServiceDateValue } from '../../src/components/ServiceDatePicker';
 
 export default function RequestDetailScreen() {
@@ -131,6 +132,15 @@ export default function RequestDetailScreen() {
     }
   };
 
+  // Fecha de un servicio repetido: el ofertante la confirma con el precio ya acordado
+  const confirmDate = async () => {
+    setSubmitting(true);
+    const contractId = await confirmSeriesDate(id!, formatServiceDate(request.scheduledAt), request.series.price);
+    setSubmitting(false);
+    setRequest(await api.get(`/requests/${id}`).catch(() => request));
+    if (contractId) nav.open(`/contract/${contractId}`);
+  };
+
   const submitProposal = async () => {
     if (!price || !description) {
       alertDialog('Campos requeridos', 'Ingresa el precio y una descripcion de tu propuesta');
@@ -214,7 +224,7 @@ export default function RequestDetailScreen() {
         {!!request.scheduledAt && (
           <View style={styles.infoRow}>
             <Ionicons name="calendar" size={16} color={theme.textMuted} />
-            <Text style={[styles.infoText, { color: theme.textMuted }]}>Para el {formatServiceDate(request.scheduledAt)}</Text>
+            <Text style={[styles.infoText, { color: theme.textMuted }]}>Para el {formatServiceDate(request.scheduledAt)}{request.series ? ` · se repite ${frequencyLabel(request.series.frequency).toLowerCase()}` : ''}</Text>
           </View>
         )}
 
@@ -308,6 +318,16 @@ export default function RequestDetailScreen() {
                 ? `Solo la ve ${request.invitedProvider?.displayName}, que ya te envió su propuesta.`
                 : `Solo la ve ${request.invitedProvider?.displayName}. Si no responde antes del ${directLimit}, la abrimos a los demás ofertantes.`}
           </Text>
+          {request.isInvited && request.series && !iProposed && (
+            <TouchableOpacity
+              onPress={confirmDate}
+              disabled={submitting}
+              style={[styles.directBtn, { backgroundColor: theme.accent, borderRadius: 14, opacity: submitting ? 0.5 : 1 }]}
+              accessibilityRole="button"
+            >
+              <Text style={{ color: theme.accentText, fontWeight: '800' }}>Confirmar por ${request.series.price.toLocaleString()}</Text>
+            </TouchableOpacity>
+          )}
           {(request.isRequester || (request.isInvited && !iProposed)) && (
             <TouchableOpacity onPress={() => changeDirect(request.isRequester ? 'open' : 'decline')} style={styles.directBtn} accessibilityRole="button">
               <Text style={{ color: theme.accent, fontWeight: '700' }}>{request.isRequester ? 'Abrirla a todos ya' : 'No puedo tomarla'}</Text>
@@ -463,7 +483,7 @@ export default function RequestDetailScreen() {
         && !request.expiredNow && (
         <TouchableOpacity style={[styles.proposalButton, { backgroundColor: theme.accent }]} onPress={() => setShowProposalForm(true)}>
           <Ionicons name="paper-plane" size={18} color={theme.accentText} />
-          <Text style={[styles.proposalButtonText, { color: theme.accentText }]}>Enviar propuesta</Text>
+          <Text style={[styles.proposalButtonText, { color: theme.accentText }]}>{request.series && request.isInvited ? 'Proponer otro precio' : 'Enviar propuesta'}</Text>
         </TouchableOpacity>
       )}
 

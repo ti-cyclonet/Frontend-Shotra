@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { api } from '../services/api';
 import { alertDialog } from '../services/dialog';
+import { useNav } from '../web/nav';
 import { Button, spacing } from './ui';
 
 /** Abre "Publicar" con los datos de un trabajo anterior, dirigido al mismo ofertante. */
@@ -24,6 +25,7 @@ export async function setFavorite(providerId: string, on: boolean): Promise<bool
 
 /** Contrato terminado: volver a contratar a la misma persona o guardarla en favoritos. */
 export function RehireActions({ contractId, providerId }: { contractId: string; providerId: string }) {
+  const nav = useNav();
   const [provider, setProvider] = useState<any>(null);
   const [busy, setBusy] = useState(false);
 
@@ -42,6 +44,9 @@ export function RehireActions({ contractId, providerId }: { contractId: string; 
     <View style={styles.box}>
       {provider.isProvider && (
         <Button label={`Volver a contratar a ${provider.displayName}`} variant="gradient" icon="refresh" fullWidth onPress={() => rehire(contractId)} />
+      )}
+      {provider.isProvider && (
+        <Button label="Repetir este servicio" variant="outline" icon="repeat" fullWidth onPress={() => nav.open(`/repeat/${contractId}`)} />
       )}
       <Button
         label={provider.isFavorite ? 'En tus favoritos' : 'Guardar en favoritos'}

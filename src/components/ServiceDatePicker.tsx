@@ -10,9 +10,9 @@ export interface ServiceDateValue {
 
 /**
  * Día (próximas 2 semanas) y hora (7 a. m. a 6 p. m.) en hora de Colombia,
- * con "Sin fecha" como primera opción. Botones de 44 px de alto.
+ * con "Sin fecha" como primera opción (salvo `required`). Botones de 44 px de alto.
  */
-export function ServiceDatePicker({ value, onChange, days = 14 }: { value: ServiceDateValue; onChange: (v: ServiceDateValue) => void; days?: number }) {
+export function ServiceDatePicker({ value, onChange, days = 14, required = false }: { value: ServiceDateValue; onChange: (v: ServiceDateValue) => void; days?: number; required?: boolean }) {
   const { theme } = useTheme();
   const dayList = useMemo(() => upcomingDays(days), [days]);
   const hours = useMemo(() => (value.day ? availableHours(value.day) : []), [value.day]);
@@ -21,7 +21,7 @@ export function ServiceDatePicker({ value, onChange, days = 14 }: { value: Servi
   return (
     <View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {[{ key: '', label: 'Sin fecha' }, ...dayList].map((d) => {
+        {[...(required ? [] : [{ key: '', label: 'Sin fecha' }]), ...dayList].map((d) => {
           const sel = value.day === d.key;
           return (
             <TouchableOpacity key={d.key || 'none'} onPress={() => onChange({ day: d.key, hour: d.key === value.day ? value.hour : null })}
