@@ -26,6 +26,9 @@ const ICON_BY_TYPE: Record<string, any> = {
   REQUEST_OPENED: 'megaphone',
   NEW_QUESTION: 'help-circle',
   QUESTION_ANSWERED: 'chatbox-ellipses',
+  SERIES_CREATED: 'repeat',
+  SERIES_UPDATED: 'repeat',
+  SERVICE_REMINDER: 'alarm',
 };
 
 function timeAgo(iso: string) {
@@ -54,6 +57,7 @@ export default function NotificationsScreen() {
     else if (n.entityType === 'contract' && n.entityId) nav.open(`/contract/${n.entityId}`);
     else if (n.entityType === 'request' && n.entityId) nav.open(`/request/${n.entityId}`);
     else if (n.entityType === 'route' && n.entityId) nav.open(`/routes/${n.entityId}`);
+    else if (n.entityType === 'series') nav.open('/series');
     else if (n.entityType === 'support') nav.open('/support');
   };
 

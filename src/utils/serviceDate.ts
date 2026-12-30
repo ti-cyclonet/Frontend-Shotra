@@ -50,3 +50,25 @@ export function formatServiceDate(iso?: string | null): string {
   const time = `${h % 12 === 0 ? 12 : h % 12}:${pad(d.getUTCMinutes())} ${h < 12 ? 'a. m.' : 'p. m.'}`;
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${time}`;
 }
+
+export type Frequency = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';
+
+export const FREQUENCIES: { key: Frequency; label: string }[] = [
+  { key: 'WEEKLY', label: 'Cada semana' },
+  { key: 'BIWEEKLY', label: 'Cada dos semanas' },
+  { key: 'MONTHLY', label: 'Cada mes' },
+];
+
+export const frequencyLabel = (f: Frequency) => FREQUENCIES.find((x) => x.key === f)?.label ?? '';
+
+/** Las primeras `count` fechas de un servicio repetido (igual que el servidor: mensual sin ese día → el último del mes). */
+export function repeatDates(firstIso: string, frequency: Frequency, count = 3): string[] {
+  const first = new Date(firstIso);
+  const co = bogota(first);
+  return Array.from({ length: count }, (_, i) => {
+    if (frequency !== 'MONTHLY') return new Date(first.getTime() + i * (frequency === 'WEEKLY' ? 7 : 14) * 864e5).toISOString();
+    const month = co.getUTCMonth() + i;
+    const lastDay = new Date(Date.UTC(co.getUTCFullYear(), month + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(co.getUTCFullYear(), month, Math.min(co.getUTCDate(), lastDay), co.getUTCHours(), co.getUTCMinutes()) + OFFSET_MS).toISOString();
+  });
+}
