@@ -7,6 +7,7 @@ import { alertDialog, confirmDialog } from '../src/services/dialog';
 import { useGlass } from '../src/context/ThemeProvider';
 import { disputeReasonLabel } from '../src/components/ContractDispute';
 import { PhotoStrip } from '../src/components/DeliveryPhotos';
+import { reportReasonLabel } from '../src/services/safety';
 import { useNav, headerTop } from '../src/web/nav';
 
 interface Metrics {
@@ -26,8 +27,10 @@ interface Metrics {
   contractsWithPhoto: number;
   contractsAutoClosed: number;
   contractsCancelled: number;
+  usersReported: number;
+  usersBlocked: number;
   commissionAccrued: number;
-  now: { openDisputes: number; awaitingConfirmation: number; signedWithoutDelivery: number };
+  now: { openDisputes: number; openReports: number; awaitingConfirmation: number; signedWithoutDelivery: number };
 }
 
 const money = (n: number) => `$${Math.round(n || 0).toLocaleString('es-CO')}`;
@@ -46,6 +49,7 @@ export default function SupportScreen() {
   const [days, setDays] = useState(30);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [disputes, setDisputes] = useState<any[]>([]);
+  const [reports, setReports] = useState<any[]>([]);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -53,9 +57,10 @@ export default function SupportScreen() {
 
   const load = useCallback(async () => {
     try {
-      const [m, d] = await Promise.all([api.get<Metrics>(`/support/metrics?days=${days}`), api.get<any[]>('/support/disputes')]);
+      const [m, d, r] = await Promise.all([api.get<Metrics>(`/support/metrics?days=${days}`), api.get<any[]>('/support/disputes'), api.get<any[]>('/support/reports')]);
       setMetrics(m);
       setDisputes(d);
+      setReports(r);
       setError('');
     } catch (err: any) {
       setError(err.message || 'No se pudo cargar');
@@ -101,13 +106,37 @@ export default function SupportScreen() {
         ['Servicios completados', String(metrics.contractsCompleted)],
         ['Con foto de la entrega', percent(metrics.contractsWithPhoto ?? 0, metrics.contractsCompleted)],
         ['Cerrados por plazo', percent(metrics.contractsAutoClosed, metrics.contractsCompleted)],
+        ['Personas reportadas', String(metrics.usersReported)],
+        ['Bloqueos', String(metrics.usersBlocked)],
         ['Contratos cancelados', String(metrics.contractsCancelled)],
         ['Comisión generada', money(metrics.commissionAccrued)],
       ]
     : [];
+  const resolveReport = async (id: string, outcome: 'WARN' | 'DISMISS') => {
+    if (note.trim().length < 10) return alertDialog('Falta la explicación', 'Escribe al menos 10 caracteres.');
+    const ok = await confirmDialog(
+      outcome === 'WARN' ? 'Enviar advertencia' : 'Archivar reporte',
+      outcome === 'WARN' ? 'La persona reportada va a leer tu mensaje. No menciones quién la reportó.' : 'Tu nota queda solo para soporte. A la persona reportada no se le avisa.',
+      'Confirmar',
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await api.post(`/support/reports/${id}/resolve`, { outcome, note: note.trim() });
+      setSelected(null);
+      setNote('');
+      await load();
+    } catch (err: any) {
+      alertDialog('Error', err.message || 'No se pudo resolver');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const nowRows: [string, string][] = metrics
     ? [
         ['Problemas abiertos', String(metrics.now.openDisputes)],
+        ['Reportes por revisar', String(metrics.now.openReports)],
         ['Por confirmar', String(metrics.now.awaitingConfirmation)],
         ['Firmados hace más de 7 días sin entregar', String(metrics.now.signedWithoutDelivery)],
       ]
@@ -188,6 +217,49 @@ export default function SupportScreen() {
               ) : (
                 <TouchableOpacity style={[styles.button, { marginTop: 12, backgroundColor: theme.accent }]} onPress={() => { setSelected(d.id); setNote(''); }} accessibilityRole="button">
                   <Text style={[styles.buttonText, { color: theme.accentText }]}>Resolver</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ))}
+          <Text style={[styles.section, { color: theme.text }]}>Personas reportadas</Text>
+          {!reports.length && <Text style={[styles.body, { color: theme.textMuted, marginBottom: 16 }]}>No hay reportes por revisar.</Text>}
+          {reports.map((r) => (
+            <View key={r.id} style={[styles.card, glass.card, r.reason === 'UNSAFE' && { borderWidth: 1, borderColor: theme.danger }]}>
+              <Text style={[styles.title, { color: r.reason === 'UNSAFE' ? theme.danger : theme.text }]}>{reportReasonLabel(r.reason)}</Text>
+              {(r.contract || r.request) && (
+                <Text style={[styles.body, { color: theme.textMuted }]}>{[r.contract?.code, r.request?.title].filter(Boolean).join(' · ')}</Text>
+              )}
+              <Text style={[styles.body, { color: theme.text, marginBottom: 10 }]}>{r.description}</Text>
+              {person('Reportada', r.target)}
+              <Text style={[styles.body, { color: theme.textMuted }]}>
+                Personas que la han reportado: {r.targetHistory.reporters} · Advertencias: {r.targetHistory.warnings} · Bloqueos: {r.targetHistory.blockedBy}
+              </Text>
+              {person('Quien reporta', r.reporter)}
+              {selected === r.id ? (
+                <>
+                  <TextInput
+                    style={[styles.input, { color: theme.inputText, backgroundColor: theme.inputBg, borderColor: theme.border }]}
+                    value={note}
+                    onChangeText={setNote}
+                    placeholder="Mensaje de la advertencia, o nota para archivar."
+                    placeholderTextColor={theme.inputPlaceholder}
+                    accessibilityLabel="Mensaje o nota del reporte"
+                    multiline
+                    maxLength={1000}
+                    textAlignVertical="top"
+                  />
+                  <View style={styles.buttons}>
+                    <TouchableOpacity style={[styles.button, styles.half, { backgroundColor: theme.inputBg }]} disabled={busy} onPress={() => resolveReport(r.id, 'DISMISS')} accessibilityRole="button">
+                      <Text style={[styles.buttonText, { color: theme.text }]}>Archivar</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={[styles.button, styles.half, { backgroundColor: theme.danger }]} disabled={busy} onPress={() => resolveReport(r.id, 'WARN')} accessibilityRole="button">
+                      <Text style={[styles.buttonText, { color: '#fff' }]}>Advertir</Text>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              ) : (
+                <TouchableOpacity style={[styles.button, { marginTop: 12, backgroundColor: theme.accent }]} onPress={() => { setSelected(r.id); setNote(''); }} accessibilityRole="button">
+                  <Text style={[styles.buttonText, { color: theme.accentText }]}>Revisar</Text>
                 </TouchableOpacity>
               )}
             </View>

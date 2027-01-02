@@ -29,6 +29,8 @@ const ICON_BY_TYPE: Record<string, any> = {
   SERIES_CREATED: 'repeat',
   SERIES_UPDATED: 'repeat',
   SERVICE_REMINDER: 'alarm',
+  USER_REPORTED: 'flag',
+  REPORT_RESOLVED: 'shield-checkmark',
 };
 
 function timeAgo(iso: string) {

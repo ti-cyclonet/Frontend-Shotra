@@ -347,12 +347,20 @@ export default function ProfileScreen() {
             <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
           </PressableCard>
         )}
+        <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/blocked')} style={[styles.navRow, { marginTop: spacing[2] }]}>
+          <IconChip icon="ban-outline" color="neutral" />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Personas bloqueadas</Text>
+            <Text variant="caption" muted>No se cruzan contigo en solicitudes ni ofertas</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+        </PressableCard>
         {isSupport && (
           <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/support')} style={[styles.navRow, { marginTop: spacing[2] }]}>
             <IconChip icon="shield-checkmark-outline" color="blue" />
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">Soporte</Text>
-              <Text variant="caption" muted>Problemas reportados y métricas</Text>
+              <Text variant="caption" muted>Problemas, personas reportadas y métricas</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
           </PressableCard>

@@ -5,6 +5,7 @@ import { api } from '../../src/services/api';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, Card, IconChip, SectionLabel, spacing, radius } from '../../src/components/ui';
 import { RATING_CRITERIA, ReputationLine } from '../../src/components/Reputation';
+import { PersonSafetyLink } from '../../src/components/PersonSafetyLink';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 
 export default function ProviderProfileScreen() {
@@ -15,9 +16,11 @@ export default function ProviderProfileScreen() {
   const [ratings, setRatings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [myId, setMyId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
+    api.get('/profiles/me').then((p) => setMyId(p?.id ?? null)).catch(() => {});
     Promise.all([
       api.get(`/profiles/${id}`),
       api.get(`/ratings/profile/${id}?role=PROVIDER`),
@@ -157,6 +160,7 @@ export default function ProviderProfileScreen() {
             <Text variant="body" muted style={{ fontStyle: 'italic' }}>Aún no tiene comentarios de clientes</Text>
           </Card>
         )}
+        {!!myId && myId !== profile.id && <PersonSafetyLink profileId={profile.id} name={profile.displayName} />}
       </ScrollView>
 
       {/* Vista ampliada de una foto del portafolio */}

@@ -6,6 +6,7 @@ import { confirmDialog, alertDialog } from '../../src/services/dialog';
 import { useGlass } from '../../src/context/ThemeProvider';
 import { RouteMapView } from '../../src/components/RouteMapView';
 import { RequestQuestions } from '../../src/components/RequestQuestions';
+import { PersonSafetyLink } from '../../src/components/PersonSafetyLink';
 import { ReputationLine } from '../../src/components/Reputation';
 import { confirmSeriesDate } from '../../src/services/series';
 import { packageLabel } from '../../src/services/routes';
@@ -296,6 +297,9 @@ export default function RequestDetailScreen() {
         {/* Reputación del solicitante (como solicitante): ayuda al ofertante a decidir si ofertar */}
         {request.requester?.reputation && myProfileId !== request.requester?.id && (
           <ReputationLine reputation={request.requester.reputation} role="REQUESTER" mutedColor={theme.textMuted} />
+        )}
+        {!!myProfileId && myProfileId !== request.requester?.id && (
+          <PersonSafetyLink profileId={request.requester?.id} name={request.requester?.displayName} requestId={request.id} />
         )}
       </View>
 
