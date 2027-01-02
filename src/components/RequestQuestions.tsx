@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { alertDialog } from '../services/dialog';
 import { useGlass } from '../context/ThemeProvider';
 import { useNotifications } from '../context/NotificationsContext';
+import { PersonSafetyLink } from './PersonSafetyLink';
 import { Button, spacing } from './ui';
 
 interface Question {
@@ -14,6 +15,7 @@ interface Question {
   mine: boolean;
   /** Solo la recibe el solicitante */
   askerName?: string;
+  askerId?: string;
 }
 interface QuestionList {
   questions: Question[];
@@ -105,6 +107,7 @@ export function RequestQuestions({ requestId, requesterName }: { requestId: stri
           ) : (
             <Text style={[styles.meta, { color: theme.textMuted }]}>Sin respuesta</Text>
           )}
+          <PersonSafetyLink profileId={q.askerId} name={q.askerName} requestId={requestId} />
         </View>
       ))}
 
