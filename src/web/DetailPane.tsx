@@ -16,6 +16,7 @@ import SupportScreen from '../../app/support';
 import FavoritesScreen from '../../app/favorites';
 import SeriesScreen from '../../app/series';
 import BlockedScreen from '../../app/blocked';
+import IdentityScreen from '../../app/identity';
 import SafetyScreen from '../../app/safety/[id]';
 import RepeatServiceScreen from '../../app/repeat/[id]';
 import EditProfileScreen from '../../app/edit-profile';
@@ -37,6 +38,7 @@ const ROUTES: { re: RegExp; param?: string; Screen: ComponentType; fullWidth?: b
   { re: /^\/favorites$/, Screen: FavoritesScreen },
   { re: /^\/series$/, Screen: SeriesScreen },
   { re: /^\/blocked$/, Screen: BlockedScreen },
+  { re: /^\/identity$/, Screen: IdentityScreen },
   { re: /^\/safety\/([^/]+)$/, param: 'id', Screen: SafetyScreen },
   { re: /^\/repeat\/([^/]+)$/, param: 'id', Screen: RepeatServiceScreen },
   { re: /^\/edit-profile$/, Screen: EditProfileScreen },

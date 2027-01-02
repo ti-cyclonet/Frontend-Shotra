@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '../src/services/api';
 import { useTheme } from '../src/context/ThemeProvider';
 import { Button, Card, IconChip, Text, radius, spacing } from '../src/components/ui';
+import { VerifiedBadge } from '../src/components/VerifiedBadge';
 import { ReputationLine } from '../src/components/Reputation';
 import { rehire, setFavorite } from '../src/components/RehireActions';
 import { headerTop, useNav } from '../src/web/nav';
@@ -61,6 +62,7 @@ export default function FavoritesScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="bodyStrong">{p.displayName}</Text>
+                <VerifiedBadge verifiedAt={p.identityVerifiedAt} />
                 <Text variant="caption" muted>
                   {p.jobsWithMe === 1 ? '1 trabajo contigo' : `${p.jobsWithMe} trabajos contigo`} · {p.lastJob.category}
                 </Text>

@@ -6,6 +6,7 @@ import { confirmDialog, alertDialog } from '../../src/services/dialog';
 import { useGlass } from '../../src/context/ThemeProvider';
 import { RouteMapView } from '../../src/components/RouteMapView';
 import { RequestQuestions } from '../../src/components/RequestQuestions';
+import { VerifiedBadge } from '../../src/components/VerifiedBadge';
 import { PersonSafetyLink } from '../../src/components/PersonSafetyLink';
 import { ReputationLine } from '../../src/components/Reputation';
 import { confirmSeriesDate } from '../../src/services/series';
@@ -425,6 +426,7 @@ export default function RequestDetailScreen() {
                   <Text style={styles.recommendedText}>Recomendada por su reputación</Text>
                 </View>
               )}
+              <VerifiedBadge verifiedAt={p.provider?.identityVerifiedAt} />
               {p.provider?.reputation ? (
                 <ReputationLine reputation={p.provider.reputation} role="PROVIDER" completedJobs={p.provider.completedJobs} mutedColor={theme.textMuted} />
               ) : p.provider?.averageRating > 0 ? (
