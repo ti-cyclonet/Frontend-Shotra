@@ -21,6 +21,7 @@ function openEntity(n: { entityType?: string; entityId?: string }): void {
   else if (n.entityType === 'route' && n.entityId) openRoute(`/routes/${n.entityId}`);
   else if (n.entityType === 'series') openRoute('/series');
   else if (n.entityType === 'support') openRoute('/support');
+  else if (n.entityType === 'identity') openRoute('/identity');
 }
 
 interface NotificationItem {

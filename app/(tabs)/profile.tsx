@@ -5,6 +5,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useAuth } from '../../src/context/AuthContext';
+import { IdentityState, myIdentity } from '../../src/services/identity';
+import { VerifiedBadge } from '../../src/components/VerifiedBadge';
 import { api } from '../../src/services/api';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, Card, PressableCard, Button, IconChip, Badge, SectionLabel, spacing, radius } from '../../src/components/ui';
@@ -22,6 +24,7 @@ export default function ProfileScreen() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [locating, setLocating] = useState(false);
   const [isSupport, setIsSupport] = useState(false);
+  const [identity, setIdentity] = useState<IdentityState | null>(null);
 
   // Comentarios recibidos: anónimos y por grupos (los demás aún no se muestran)
   const [feedback, setFeedback] = useState<{ released: any[]; pending: number; batchSize: number; releaseDays: number } | null>(null);
@@ -35,6 +38,7 @@ export default function ProfileScreen() {
 
   const loadProfile = () => {
     api.get('/profiles/me').then(setProfile).catch(() => {});
+    myIdentity().then(setIdentity).catch(() => {});
   };
 
   const toggleAvailability = async () => {
@@ -162,6 +166,7 @@ export default function ProfileScreen() {
           </View>
         </TouchableOpacity>
         <Text variant="h1" style={{ marginTop: spacing[3] }}>{profile?.displayName || 'Cargando...'}</Text>
+        <VerifiedBadge verifiedAt={profile?.identityVerifiedAt} />
         <Text variant="body" muted style={{ marginTop: 2 }}>{profile?.email}</Text>
         {profile?.isProvider && (
           <Card padding={16} rounded={radius.xl} style={styles.statsCard}>
@@ -343,6 +348,19 @@ export default function ProfileScreen() {
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">Mis rutas</Text>
               <Text variant="caption" muted>Publica un trayecto y lleva pedidos que quedan en tu camino</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+          </PressableCard>
+        )}
+        {/* Apagada en el servidor no se ofrece; quien ya envió o se verificó sí puede entrar a retirarla */}
+        {(identity?.verifiedAt || identity?.status === 'PENDING' || (identity?.enabled && profile?.isProvider)) && (
+          <PressableCard padding={14} rounded={radius.xl} onPress={() => openRoute('/identity')} style={[styles.navRow, { marginTop: spacing[2] }]}>
+            <IconChip icon="id-card-outline" color={identity.verifiedAt ? 'green' : 'neutral'} />
+            <View style={{ flex: 1 }}>
+              <Text variant="bodyStrong">Verificar identidad</Text>
+              <Text variant="caption" muted>
+                {identity.verifiedAt ? 'Verificada' : identity.status === 'PENDING' ? 'En revisión' : identity.status === 'REJECTED' ? 'Necesita correcciones' : 'Muestra una insignia en tus ofertas'}
+              </Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
           </PressableCard>

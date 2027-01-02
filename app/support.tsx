@@ -7,6 +7,7 @@ import { alertDialog, confirmDialog } from '../src/services/dialog';
 import { useGlass } from '../src/context/ThemeProvider';
 import { disputeReasonLabel } from '../src/components/ContractDispute';
 import { PhotoStrip } from '../src/components/DeliveryPhotos';
+import { IdentityReview } from '../src/components/IdentityReview';
 import { reportReasonLabel } from '../src/services/safety';
 import { useNav, headerTop } from '../src/web/nav';
 
@@ -30,7 +31,7 @@ interface Metrics {
   usersReported: number;
   usersBlocked: number;
   commissionAccrued: number;
-  now: { openDisputes: number; openReports: number; awaitingConfirmation: number; signedWithoutDelivery: number };
+  now: { openDisputes: number; openReports: number; pendingIdentities: number; verifiedProviders: number; awaitingConfirmation: number; signedWithoutDelivery: number };
 }
 
 const money = (n: number) => `$${Math.round(n || 0).toLocaleString('es-CO')}`;
@@ -133,10 +134,26 @@ export default function SupportScreen() {
     }
   };
 
+  const revokeIdentity = async (profileId: string) => {
+    if (note.trim().length < 10) return alertDialog('Falta la explicación', 'Escribe al menos 10 caracteres.');
+    if (!(await confirmDialog('Quitar verificación', 'Dejará de verse la insignia. La persona va a leer tu mensaje. No menciones quién la reportó.', 'Quitar'))) return;
+    setBusy(true);
+    try {
+      await api.post(`/support/profiles/${profileId}/identity/revoke`, { note: note.trim() });
+      await load();
+    } catch (err: any) {
+      alertDialog('Error', err.message || 'No se pudo quitar');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const nowRows: [string, string][] = metrics
     ? [
         ['Problemas abiertos', String(metrics.now.openDisputes)],
         ['Reportes por revisar', String(metrics.now.openReports)],
+        ['Identidades por verificar', String(metrics.now.pendingIdentities)],
+        ['Ofertantes verificados', String(metrics.now.verifiedProviders)],
         ['Por confirmar', String(metrics.now.awaitingConfirmation)],
         ['Firmados hace más de 7 días sin entregar', String(metrics.now.signedWithoutDelivery)],
       ]
@@ -256,6 +273,11 @@ export default function SupportScreen() {
                       <Text style={[styles.buttonText, { color: '#fff' }]}>Advertir</Text>
                     </TouchableOpacity>
                   </View>
+                  {!!r.target?.identityVerifiedAt && (
+                    <TouchableOpacity style={[styles.button, { marginTop: 8 }]} disabled={busy} onPress={() => revokeIdentity(r.target.id)} accessibilityRole="button">
+                      <Text style={[styles.buttonText, { color: theme.danger }]}>Quitar verificación de identidad</Text>
+                    </TouchableOpacity>
+                  )}
                 </>
               ) : (
                 <TouchableOpacity style={[styles.button, { marginTop: 12, backgroundColor: theme.accent }]} onPress={() => { setSelected(r.id); setNote(''); }} accessibilityRole="button">
@@ -264,6 +286,7 @@ export default function SupportScreen() {
               )}
             </View>
           ))}
+          <IdentityReview onChanged={load} />
           <Text style={[styles.section, { color: theme.text }]}>Ahora mismo</Text>
           <View style={[styles.card, glass.card]}>{table(nowRows)}</View>
           <View style={styles.header}>

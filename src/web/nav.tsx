@@ -34,6 +34,7 @@ const DETAIL_PATTERNS = [
   /^\/favorites$/,
   /^\/series$/,
   /^\/blocked$/,
+  /^\/identity$/,
   /^\/safety\/[^/]+$/,
   /^\/repeat\/[^/]+$/,
   /^\/edit-profile$/,
