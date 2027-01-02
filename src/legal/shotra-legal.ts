@@ -202,6 +202,48 @@ export const CYCLONET_HABEAS_DATA: LegalDocument = {
   ],
 };
 
+/**
+ * BORRADOR: falta la revisión de un abogado. La verificación de identidad está
+ * apagada en el servidor hasta tenerla. La versión debe coincidir con
+ * IDENTITY_CONSENT_VERSION en Backend_Shotra/src/identity/identity.ts.
+ */
+export const SHOTRA_IDENTITY_CONSENT: LegalDocument = {
+  title: 'Autorización para verificar tu identidad',
+  version: 'shotra-identidad-borrador-2027-01-02',
+  intro:
+    'CycloNet S.A.S., operador de SHOTRA, te pide esta autorización aparte porque las fotos de tu documento y de tu cara pueden contener datos sensibles (Ley 1581 de 2012). ' +
+    'No estás obligado a darla: puedes usar SHOTRA y ofertar sin verificarte.',
+  sections: [
+    {
+      heading: 'Qué datos usamos',
+      items: [
+        'Una foto de tu documento de identidad por cada lado.',
+        'Una selfie, que una persona compara con la foto del documento. No usamos reconocimiento facial automático.',
+        'Tu nombre y apellido, como están en el documento.',
+      ],
+    },
+    {
+      heading: 'Para qué',
+      paragraphs: ['Solo para comprobar que eres quien dices ser y mostrar la insignia «Identidad verificada» con tu nombre en SHOTRA y a los negocios que piden domicilios desde InOut.'],
+    },
+    {
+      heading: 'Quién las ve y cuánto las guardamos',
+      items: [
+        'Solo las ve el equipo de soporte de SHOTRA. No se muestran a otros usuarios.',
+        'Se guardan cifradas y se borran cuando aprobamos o rechazamos tu caso, cuando lo retiras o, a más tardar, 30 días después de enviarlas. Los respaldos pueden conservar una copia cifrada hasta que se renuevan.',
+        'Conservamos tu nombre, el resultado, las fechas y la prueba de esta autorización (versión, fecha, IP y navegador).',
+        'Los datos se almacenan en servidores en Estados Unidos.',
+      ],
+    },
+    {
+      heading: 'Tus derechos',
+      paragraphs: [
+        `Puedes conocer, corregir o pedir que borremos tus datos, y revocar esta autorización en cualquier momento desde esta pantalla o escribiendo a ${CONTACT_EMAIL}. También puedes presentar quejas ante la Superintendencia de Industria y Comercio.`,
+      ],
+    },
+  ],
+};
+
 export function legalDocument(key: LegalDocKey): LegalDocument {
   return key === 'terms' ? SHOTRA_TERMS : CYCLONET_HABEAS_DATA;
 }

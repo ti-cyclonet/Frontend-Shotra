@@ -5,6 +5,7 @@ import { api } from '../../src/services/api';
 import { useTheme } from '../../src/context/ThemeProvider';
 import { Text, Card, IconChip, SectionLabel, spacing, radius } from '../../src/components/ui';
 import { RATING_CRITERIA, ReputationLine } from '../../src/components/Reputation';
+import { VerifiedBadge } from '../../src/components/VerifiedBadge';
 import { PersonSafetyLink } from '../../src/components/PersonSafetyLink';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 
@@ -70,6 +71,7 @@ export default function ProviderProfileScreen() {
             )}
           </View>
           <Text variant="h1" style={{ marginTop: spacing[3] }}>{profile.displayName}</Text>
+          <VerifiedBadge verifiedAt={profile.identityVerifiedAt} />
           {profile.bio && <Text variant="body" muted style={{ marginTop: 4, textAlign: 'center' }}>{profile.bio}</Text>}
 
           <Card padding={16} rounded={radius.xl} style={styles.statsCard}>

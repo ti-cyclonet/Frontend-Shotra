@@ -31,6 +31,8 @@ const ICON_BY_TYPE: Record<string, any> = {
   SERVICE_REMINDER: 'alarm',
   USER_REPORTED: 'flag',
   REPORT_RESOLVED: 'shield-checkmark',
+  IDENTITY_SUBMITTED: 'id-card',
+  IDENTITY_RESOLVED: 'id-card',
 };
 
 function timeAgo(iso: string) {
@@ -61,6 +63,7 @@ export default function NotificationsScreen() {
     else if (n.entityType === 'route' && n.entityId) nav.open(`/routes/${n.entityId}`);
     else if (n.entityType === 'series') nav.open('/series');
     else if (n.entityType === 'support') nav.open('/support');
+    else if (n.entityType === 'identity') nav.open('/identity');
   };
 
   const handleClearAll = async () => {
