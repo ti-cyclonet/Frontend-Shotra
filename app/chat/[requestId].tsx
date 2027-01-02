@@ -9,6 +9,7 @@ import { alertDialog, confirmDialog } from '../../src/services/dialog';
 import { useGlass } from '../../src/context/ThemeProvider';
 import { useChat } from '../../src/context/ChatContext';
 import { Text, Input, spacing, radius } from '../../src/components/ui';
+import { safetyPath } from '../../src/services/safety';
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 
 interface Message {
@@ -142,6 +143,16 @@ export default function ChatScreen() {
           <Text variant="h2" numberOfLines={1}>{thread?.otherParty?.displayName || 'Chat'}</Text>
           {thread && !thread.canSend && <Text variant="caption" muted>Solo lectura · trabajo finalizado</Text>}
         </View>
+        {thread?.otherParty && (
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => nav.open(safetyPath(thread.otherParty!.id, thread.otherParty!.displayName, { requestId: thread.activeRequestId || requestId }))}
+            accessibilityRole="button"
+            accessibilityLabel={`Reportar o bloquear a ${thread.otherParty.displayName}`}
+          >
+            <Ionicons name="flag-outline" size={20} color={theme.textMuted} />
+          </TouchableOpacity>
+        )}
         {thread && (
           <TouchableOpacity style={styles.headerButton} onPress={handleDelete} accessibilityLabel="Eliminar chat">
             <Ionicons name="trash-outline" size={20} color={theme.textMuted} />

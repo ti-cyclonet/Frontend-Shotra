@@ -10,6 +10,7 @@ import { RATING_CRITERIA, REPEAT_QUESTION, RatingRole } from '../../src/componen
 import { useNav, useRouteParams, headerTop } from '../../src/web/nav';
 import { formatServiceDate } from '../../src/utils/serviceDate';
 import { DeliveryPhotos } from '../../src/components/DeliveryPhotos';
+import { PersonSafetyLink } from '../../src/components/PersonSafetyLink';
 import { RehireActions } from '../../src/components/RehireActions';
 import { ContractDispute, dueDateLabel } from '../../src/components/ContractDispute';
 
@@ -598,6 +599,9 @@ export default function ContractDetailScreen() {
             Ya suma a tu reputación. Para proteger a quien califica, los comentarios te llegan sin nombre y agrupados en tu Perfil.
           </Text>
         </View>
+      )}
+      {(isRequester || isProvider) && (
+        <PersonSafetyLink profileId={isRequester ? contract.providerId : contract.requesterId} name={otherPartyName} contractId={contract.id} />
       )}
     </ScrollView>
   );
